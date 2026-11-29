@@ -2,7 +2,7 @@
 
 ## Verified baseline
 
-- **Branch:** `accuracy/gb-next-xfail`
+- **Branch:** `accuracy/gb-next-xfail` (merging to `main`; supersedes #293 post-#292 refresh)
 - **Date:** 2026-11-29
 - **Corpus:** **326/326** (100%) — dropped AGE-blacklisted oam-write-dmgC
 - **channel_4_align:** XPASS — removed erroneous DS `deadline-=4` (was 1 NOP early)
