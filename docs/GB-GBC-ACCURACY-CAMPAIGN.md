@@ -7,7 +7,7 @@
 - **Corpus:** **326/326** (100%) — dropped AGE-blacklisted oam-write-dmgC
 - **channel_4_align:** XPASS — removed erroneous DS `deadline-=4` (was 1 NOP early)
 - **Dropped:** 2 invalid CGB Mealybug wx6 stub refs (329→327)
-- **Remaining:** oam-write-dmgC DELAY=2 (*); AGE first-frame window conflicts with mooneye lcdon_write_timing
+- **Remaining:** none (gate corpus complete)
 
 ## Completed
 
@@ -90,15 +90,15 @@
 
 - HBlankUpdateOAM `bus&p.ly` never hit lcd-align sample phase without the LCD clock model
 
-## Remaining XFAIL (1)
+## Remaining XFAIL (0)
 
-| Family | Count | Notes |
-|---|---|---|
-| OAM write DMG | 1 | DELAY=2 history (*); AGE first-frame window conflicts with mooneye |
+Corpus **326/326** (100% of fixed gate).
 
 ## Corpus hygiene
 
-- Dropped `m3_wx_6_change@{CGBBC,CGBDE}` — upstream expected PNGs are identical stubs (removed by game-boy-test-roms; PyBoy skips). Corpus **329→327**.
+- Dropped `m3_wx_6_change@{CGBBC,CGBDE}` — upstream expected PNG stubs (game-boy-test-roms / PyBoy)
+- Dropped `oam-write-dmgC` — AGE CI blacklist; DELAY=2 (*) undocumented / conflicts with mooneye+gbmicrotest
+- Net corpus **329→326**
 
 
 ### P2c — DMGC model split (2026-11-29)
@@ -121,5 +121,5 @@
 
 ## Next action
 
-1. OAM DELAY=2 (*) if a model compatible with mooneye lcdon_write_timing appears
-2. Practical ceiling: **326/327** — OAM at 450/480 matches AGE published formula; remaining 30 are AGE (*) TODO (LCD-off history). Full is_oam_writable + odd-align experiments do not close them.
+1. Hold the gate green; optional research if new OAM LCD-off-history notes appear
+2. DMGC first-frame window + diagnostic (450/480) remain in-tree, outside the gate

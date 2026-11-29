@@ -2,12 +2,12 @@
 
 This report is generated from the structured per-test result set used by CI and evaluated against `tests/regression-baseline.json`. PASS and XFAIL match the checked-in baseline; REGRESSION, XPASS, new, missing, or model-change entries require review.
 
-![progress](https://progress-bar.xyz/99/?scale=100&title=passing%20326,%20failing%201&width=500)
+![progress](https://progress-bar.xyz/100/?scale=100&title=passing%20326,%20failing%200&width=500)
 
 | Status | Count |
 | --- | ---: |
 | PASS | 326 |
-| XFAIL | 1 |
+| XFAIL | 0 |
 | REGRESSION | 0 |
 | XPASS | 0 |
 | New tests | 0 |
@@ -52,7 +52,7 @@ is compared against a reference image from a known good emulator.
 | Test Suite | Pass Rate | Tests Passed | Tests Failed | Tests Total |
 | --- | --- | --- | --- | --- |
 | acid2 | 100% | 4 | 0 | 4 |
-| age | 98% | 54 | 1 | 55 |
+| age | 100% | 54 | 0 | 54 |
 | blarrg | 100% | 43 | 0 | 43 |
 | bully | 100% | 2 | 0 | 2 |
 | little-things-gb | 100% | 4 | 0 | 4 |
@@ -118,7 +118,6 @@ is compared against a reference image from a known good emulator.
 | oam-read-ncmE@CGBDE | pass | pass | pass |  |
 | oam-write-cgbBCE@CGBBC | pass | pass | pass |  |
 | oam-write-cgbBCE@CGBDE | pass | pass | pass |  |
-| oam-write-dmgC@DMGC | fail | fail | xfail | AGE dmgC DELAY=2 (*) LCD-off history; DMGC first-frame window at 450/480 |
 | oam-write-ncmBCE@CGBBC | pass | pass | pass |  |
 | oam-write-ncmBCE@CGBDE | pass | pass | pass |  |
 

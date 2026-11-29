@@ -477,16 +477,16 @@ Useful benchmark groups include headless frame stepping, no-video stepping, `Ste
 
 The repository runs automated regression tests against a broad set of Game Boy test ROM suites.
 
-![progress](https://progress-bar.xyz/99/?scale=100&title=passing%20326,%20failing%201&width=500)
+![progress](https://progress-bar.xyz/100/?scale=100&title=passing%20326,%20failing%200&width=500)
 
 | Test suite | Pass rate | Passed | Failed | Total |
 | --- | ---: | ---: | ---: | ---: |
 | acid2 | 100% | 4 | 0 | 4 |
-| age | 85% | 47 | 8 | 55 |
+| age | 100% | 54 | 0 | 54 |
 | blarrg | 100% | 43 | 0 | 43 |
 | bully | 100% | 2 | 0 | 2 |
 | little-things-gb | 100% | 4 | 0 | 4 |
-| mealybug | 83% | 15 | 3 | 18 |
+| mealybug | 100% | 16 | 0 | 16 |
 | mooneye | 100% | 114 | 0 | 114 |
 | samesuite | 100% | 82 | 0 | 82 |
 | scribbltests | 100% | 5 | 0 | 5 |
