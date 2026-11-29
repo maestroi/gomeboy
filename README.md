@@ -477,7 +477,7 @@ Useful benchmark groups include headless frame stepping, no-video stepping, `Ste
 
 The repository runs automated regression tests against a broad set of Game Boy test ROM suites.
 
-![progress](https://progress-bar.xyz/19/?scale=100&title=passing%2063,%20failing%20264&width=500)
+![progress](https://progress-bar.xyz/99/?scale=100&title=passing%20326,%20failing%201&width=500)
 
 | Test suite | Pass rate | Passed | Failed | Total |
 | --- | ---: | ---: | ---: | ---: |
