@@ -5,8 +5,7 @@
 - **Branch:** `accuracy/gb-next-xfail`
 - **Date:** 2026-11-29
 - **Corpus:** **326/329** (3 XFAIL) after Mealybug DMG WX=6 XPASS
-- **OAM floor:** **450/480** (was 440) via AGE first-frame LY0 write window
-- **In-flight:** OAM DELAY=2 residual (*); CGB Mealybug WX=6 stubs
+- **In-flight:** OAM DELAY=2; CGB Mealybug WX=6 stubs
 
 ## Completed
 
@@ -60,11 +59,14 @@
 - NS/DS: keep Mode 3 until EnterHBlank when `spritesFetchedLine && scx!=0`; delay +=2
 - Peak alone: NS 638/640, DS 931/1024; with P3h stall → NS 640/640, DS 935/1024
 
-### P2 — DMG OAM-write DELAY=2 (450/480) — PARTIAL
+### P2 — DMG OAM-write DELAY=2 (440/480) — BLOCKED
 
-- **Landed:** AGE `is_oam_writable` first-frame LY0 window on DMG: open while `line_clks < 84`, then closed until `84+172+(scx>=6?4:0)`. Tracked via `firstFrame` (set LCD-on, cleared EndFrame/LCD-off). Sample floor **440→450/480**; all 8 SCX s0 Mode-3-start samples now match; CGB/NCM OAM write still 1152/480 perfect; `TestLCDEnableBusLocks` updated for AGE DMG semantics
-- Remaining **30** misses still all DELAY=2 `(*)` LCD-off-history (AGE TODO). Mode-2/Mode-0 edge samples around LY143/LY0 still need opposite shifts across frames — no uniform offset; odd-alignment / Mode-2-overlap experiments regressed score
-- Still XFAIL fibonacci; corpus unchanged 326/329
+- All 40 misses are probe DELAY=2; AGE `oam-write.inc` marks that line `(*)` LCD-off history dependent (TODO even in AGE)
+- Glitched-line early OAM WUnlock: no AGE gain — reverted
+- Re-diagnosed (write-port trace: PPU line dot at each `ld [hl+],a`; probes are +4 dots apart, so every sample is a 1-in-4-dot boundary test). Required DMG-C DELAY=2 verdicts (A=accepted, B=blocked), SCX 4-7: `ABAB BABA ABAB`; SCX 0-3 differ only in the Mode-3-end samples (1,3,5,7). I.e. samples 0-3 behave like DELAY 1 (earlier phase), samples 4-7 like DELAY 3 (later phase), samples 8-11 like DELAY 1 again
+- Current model fails 40 samples = 8 SCX x ~5: s0 (line-0 glitched Mode-3 start, raw dot 79: we block, DMG-C accepts), s1/s3 (Mode-3 end, dot 255: we accept at SCX 0/1, DMG-C blocks), s4/s6 (Mode-2 lock at 142→143 f0 and 153→0 f1 edge, dot 455: we accept, DMG-C blocks), s5/s7 (SCX 0 and SCX 4-7 flips in opposite directions)
+- **Why no principled fix**: the same event type needs opposite shifts — Mode-2 write lock at 142→143 is "late" (>455) for f1 s10 and for 0→1 s2/s8, but "early" (≤455) for f0 s4 and 153→0 s6. No uniform per-event offset, per-model constant, or SCX rule can satisfy both; only a frame-count/LCD-off-history phase variable could, which is exactly AGE's TODO (a (*) line that changes when more than 2 frames are measured; not seen on CGB-B/E). Fitting it would be a per-(frame,line,SCX) table — overfit, not shipped
+- No code change; `cpuOAMWriteOpen` trace (env-gated) was temporary and reverted. Baseline stays **440/480**
 
 ### P3b/c/d — X=0 absorb / spx0 stall / flat align — FAILED
 
@@ -96,6 +98,6 @@
 
 ## Next action
 
-1. Skip inventing CGB Mealybug refs (upstream stubs removed by game-boy-test-roms; PyBoy skips)
-2. OAM DELAY=2 residual (*) needs LCD-off-history beyond AGE's published formula
-3. Practical ceiling: 326/329 until real CGB wx6 captures / AGE (*) model
+1. Skip inventing CGB Mealybug refs
+2. OAM DELAY=2 if a principled LCD-off-history model appears
+3. Otherwise document corpus 326/329 as GB ceiling pending real CGB photos / AGE (*)

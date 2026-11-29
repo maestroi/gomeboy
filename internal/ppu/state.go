@@ -69,7 +69,6 @@ type State struct {
 	OffscreenLineState OffscreenLineState
 	GlitchedLineState  GlitchedLineState
 	GlitchedLineRewind uint64
-	FirstFrame         bool
 	ObjBuffer          []Object
 	OAMScanIndex       uint8
 	OAMScanYBus        uint8
@@ -150,7 +149,6 @@ func (p *PPU) Snapshot() State {
 		OffscreenLineState:       p.offscreenLineState,
 		GlitchedLineState:        p.glitchedLineState,
 		GlitchedLineRewind:       p.glitchedLineRewindDots,
-		FirstFrame:               p.firstFrame,
 		ObjBuffer:                append([]Object(nil), p.objBuffer...),
 		OAMScanIndex:             p.oamScanIndex,
 		OAMScanYBus:              p.oamScanYBus,
@@ -223,7 +221,6 @@ func (p *PPU) Restore(s State) {
 	p.lineState = s.LineState
 	p.offscreenLineState = s.OffscreenLineState
 	p.glitchedLineState = s.GlitchedLineState
-	p.firstFrame = s.FirstFrame
 	p.glitchedLineRewindDots = s.GlitchedLineRewind
 	if p.glitchedLineRewindDots == 0 {
 		p.glitchedLineRewindDots = 4

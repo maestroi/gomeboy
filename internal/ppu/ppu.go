@@ -223,7 +223,6 @@ type PPU struct {
 	// on the abbreviated first LCD-on line. SCX phases 2/6 leave the
 	// write port PPU-owned one dot beyond the coarse HBlank unlock.
 	startupOAMWriteOpenAt uint64
-	firstFrame            bool // AGE-style first LCD-on frame (OAM write phase)
 
 	// CGB-specific features
 	cgbMode       bool  // CGB mode
@@ -329,7 +328,6 @@ func New(b *io.Bus, s *scheduler.Scheduler) *PPU {
 		// is the screen turning off?
 		if p.enabled && v&types.Bit7 == 0 {
 			p.enabled = false
-			p.firstFrame = false
 
 			// the screen should only be turned off in VBlank
 			if p.mode != ModeVBlank {
@@ -361,7 +359,6 @@ func New(b *io.Bus, s *scheduler.Scheduler) *PPU {
 		} else if !p.enabled && v&types.Bit7 != 0 {
 			p.enabled = true
 			p.cgbMode = b.IsGBCCart() && b.IsGBC()
-			p.firstFrame = true
 
 			p.frameDot = p.s.Cycle()
 
@@ -1665,7 +1662,6 @@ func (p *PPU) handleOffscreenLine() {
 		p.ly = 0
 		p.winTriggerWy = false
 		p.wly = 255
-		p.firstFrame = false
 		p.frameDot = p.s.Cycle()
 		p.lineState = HBlankUpdateOAM
 		p.handleVisualLine()
