@@ -504,6 +504,6 @@ GomeBoy is actively evolving. The core already supports desktop play, headless/l
 
 - Desktop same-process / local multiplayer UI is still not packaged; use the network link APIs or `gomeboy-link-broker` for serial/link sessions.
 - There is no bundled web player or agent-spectator binary; use the library APIs in `pkg/gomeboy` directly, including `NewSpectator()` for a read-only HTTP frame feed.
-- Some external test suites still contain known failures; the current table above documents the repository's measured status rather than claiming complete hardware accuracy.
+- The fixed GB/GBC regression corpus is **326/326** (see table above). That is the gated suite set, not a claim of perfect hardware behavior outside those ROMs. GBA accuracy and desktop multiplayer/web packaging remain open.
 
 For automation and agent workloads, prefer the library APIs in `pkg/gomeboy` and the detailed guide in [`docs/AGENT-TOOLING.md`](docs/AGENT-TOOLING.md).

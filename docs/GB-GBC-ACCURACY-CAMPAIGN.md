@@ -2,7 +2,7 @@
 
 ## Verified baseline
 
-- **Branch:** `accuracy/gb-next-xfail` (merging to `main`; supersedes #293 post-#292 refresh)
+- **Merged:** https://github.com/maestroi/gomeboy/pull/294 → `main` (supersedes #293 post-#292 refresh)
 - **Date:** 2026-11-29
 - **Corpus:** **326/326** (100%) — dropped AGE-blacklisted oam-write-dmgC
 - **channel_4_align:** XPASS — removed erroneous DS `deadline-=4` (was 1 NOP early)
@@ -77,7 +77,7 @@
 
 - **Root cause:** ordinary `lx >= wx+1` opened WX=LY too early on LY4/5 (hardware misses those exact ticks). WX=6 from Mode-2 must suppress until WX=LY; LY6 keeps WX=6 then WX=80 → desync fill + WLY++.
 - **Fix:** arm suppress only on WX `80→6` (not WX=LY on `m3_window_timing`); exact `lx==wx+1` on that line; catch-up open for LY7-14 IRQ jitter (`wx+1>=8`); LX hold while WX=6 (capped); WX=LY open blocked for `wx>=102` (loses race to trailing WX=80); Mode-3-only desync fill with bounds check.
-- XPASS: `m3_wx_6_change@DMG` (325→326). Guards: other Mealybug DMG green. CGB C/D refs remain stubs (still XFAIL).
+- XPASS: `m3_wx_6_change@DMG` (325→326). Guards: other Mealybug DMG green. Invalid CGB C/D stub refs later dropped from corpus.
 
 ### P5 — LCD-align-LY — DONE (AGE read_ly LCD clock)
 
