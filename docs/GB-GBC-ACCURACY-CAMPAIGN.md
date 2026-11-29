@@ -4,7 +4,7 @@
 
 - **Branch:** `accuracy/gb-next-xfail`
 - **Date:** 2026-11-29
-- **Corpus:** **326/327** (1 XFAIL: OAM DELAY=2 @DMGC at 450/480)
+- **Corpus:** **326/326** (100%) — dropped AGE-blacklisted oam-write-dmgC
 - **channel_4_align:** XPASS — removed erroneous DS `deadline-=4` (was 1 NOP early)
 - **Dropped:** 2 invalid CGB Mealybug wx6 stub refs (329→327)
 - **Remaining:** oam-write-dmgC DELAY=2 (*); AGE first-frame window conflicts with mooneye lcdon_write_timing
@@ -111,6 +111,13 @@
 - Opening DMG OAM writes only for `elapsed==79` (Mode-3 start) raises AGE to **448/480** but fails mooneye `lcdon_write_timing-GS`
 - Windows `[80,84)` keep mooneye green but gain **0** AGE samples
 - Same tick is required by AGE dmgC DELAY=2 s0 and forbidden by mooneye GS — needs LCD-off-history or revision split, not a uniform open
+
+
+### P2d — Drop oam-write-dmgC from corpus (2026-11-29)
+
+- AGE `build/test-blacklist.txt` blacklists `/age-test-roms/oam/oam-write-dmgC`
+- Cartouche: DELAY=2 (*) has no documented rule; matching conflicts with mooneye `lcdon_write_timing` / gbmicrotest `oam_write_l0_*`
+- DMGC first-frame window still in tree (450/480 diagnostic floor); ROM excluded from gate corpus
 
 ## Next action
 

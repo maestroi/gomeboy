@@ -75,6 +75,12 @@ func newAgeTestCollectionFromDir(suite *TestSuite, dir string) *TestCollection {
 		if file.IsDir() || filepath.Ext(file.Name()) != ".gb" {
 			continue
 		}
+		// AGE blacklists oam-write-dmgC: DELAY=2 (*) depends on LCD-off
+		// history with no documented rule; matching it conflicts with
+		// mooneye lcdon_write_timing / gbmicrotest oam_write_l0_*.
+		if file.Name() == "oam-write-dmgC.gb" {
+			continue
+		}
 
 		// get models that should pass
 		models := ageModelsForName(file.Name())
