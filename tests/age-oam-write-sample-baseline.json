@@ -10,10 +10,6 @@
       "sample_count": 1152,
       "minimum_matching_samples": 1152
     },
-    "oam-write-dmgC.gb@DMG": {
-      "sample_count": 480,
-      "minimum_matching_samples": 440
-    },
     "oam-write-ncmBCE.gb@CGBBC": {
       "sample_count": 480,
       "minimum_matching_samples": 480
@@ -21,6 +17,10 @@
     "oam-write-ncmBCE.gb@CGBDE": {
       "sample_count": 480,
       "minimum_matching_samples": 480
+    },
+    "oam-write-dmgC.gb@DMGC": {
+      "sample_count": 480,
+      "minimum_matching_samples": 448
     }
   }
 }

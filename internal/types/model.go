@@ -24,6 +24,10 @@ const (
 	// families when hardware-visible behavior differs.
 	CGBBC // CGB B/C production-family behavior
 	CGBDE // CGB D/E production-family behavior
+
+	// DMG-C production revision: AGE oam-write-dmgC first-frame OAM write
+	// window differs from the generic DMGABC/mooneye-GS profile.
+	DMGC
 )
 
 var ModelNames = map[Model]string{
@@ -33,6 +37,7 @@ var ModelNames = map[Model]string{
 	CGBABC: "CGB",
 	CGBBC:  "CGBBC",
 	CGBDE:  "CGBDE",
+	DMGC:   "DMGC",
 	MGB:    "MGB",
 	SGB:    "SGB",
 	SGB2:   "SGB2",
@@ -97,6 +102,7 @@ var ModelIO = map[Model]map[HardwareAddress]interface{}{
 	Unset:  {DIV: uint16(0xABC9)},
 	DMG0:   {DIV: uint16(0x182F), LY: uint8(0x92)},
 	DMGABC: {DIV: uint16(0xABC9)},
+	DMGC:   {DIV: uint16(0xABC9)},
 	CGBABC: {P1: uint8(0xFF), DIV: uint16(0x2675), BCPS: uint8(0xC8), OCPS: uint8(0xD0)},
 	CGBBC:  {P1: uint8(0xFF), DIV: uint16(0x2675), BCPS: uint8(0xC8), OCPS: uint8(0xD0)},
 	CGBDE:  {P1: uint8(0xFF), DIV: uint16(0x2675), BCPS: uint8(0xC8), OCPS: uint8(0xD0)},
@@ -129,6 +135,7 @@ var ModelRegisters = map[Model][]uint8{
 	Unset:  {0x01, 0x00, 0xFF, 0x13, 0x00, 0xC1, 0x84, 0x03}, // default to DMG registers
 	DMG0:   {0x01, 0x00, 0xFF, 0x13, 0x00, 0xC1, 0x84, 0x03},
 	DMGABC: {0x01, 0xB0, 0x00, 0x13, 0x00, 0xD8, 0x01, 0x4D},
+	DMGC:   {0x01, 0xB0, 0x00, 0x13, 0x00, 0xD8, 0x01, 0x4D},
 	CGB0:   {0x11, 0x80, 0x00, 0x00, 0x00, 0x08, 0x00, 0x7C},
 	CGBABC: {0x11, 0x80, 0x00, 0x00, 0x00, 0x08, 0x00, 0x7C},
 	CGBBC:  {0x11, 0x80, 0x00, 0x00, 0x00, 0x08, 0x00, 0x7C},

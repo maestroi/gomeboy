@@ -35,7 +35,7 @@ func ageModelsForName(name string) []types.Model {
 		strings.HasSuffix(name, "ncmE"):
 		return []types.Model{types.CGBDE}
 	case strings.HasSuffix(name, "dmgC"):
-		return []types.Model{types.DMGABC}
+		return []types.Model{types.DMGC}
 	default:
 		return []types.Model{types.DMGABC}
 	}
@@ -51,7 +51,7 @@ func TestAgeModelsForName(t *testing.T) {
 		{"stat-mode-sprites-ds-cgbBCE.gb", []types.Model{types.CGBBC, types.CGBDE}},
 		{"oam-write-ncmBCE.gb", []types.Model{types.CGBBC, types.CGBDE}},
 		{"ly-cgbE.gb", []types.Model{types.CGBDE}},
-		{"oam-write-dmgC.gb", []types.Model{types.DMGABC}},
+		{"oam-write-dmgC.gb", []types.Model{types.DMGC}},
 	}
 	for _, tc := range cases {
 		if got := ageModelsForName(tc.name); !slices.Equal(got, tc.want) {

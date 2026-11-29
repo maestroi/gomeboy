@@ -218,13 +218,13 @@
       "expected": "pass"
     },
     {
-      "id": "age/oam/oam-write-dmgC@DMG",
+      "id": "age/oam/oam-write-dmgC@DMGC",
       "suite": "age",
       "collection": "oam",
-      "name": "oam-write-dmgC@DMG",
-      "model": "DMG",
+      "name": "oam-write-dmgC@DMGC",
+      "model": "DMGC",
       "expected": "fail",
-      "reason": "Known AGE v7.0 failure at pinned cd3f654d13bf baseline"
+      "reason": "AGE dmgC DELAY=2 (*) LCD-off history; DMGC first-frame window at 450/480"
     },
     {
       "id": "age/oam/oam-write-ncmBCE@CGBBC",

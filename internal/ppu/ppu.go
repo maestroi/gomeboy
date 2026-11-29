@@ -223,6 +223,7 @@ type PPU struct {
 	// on the abbreviated first LCD-on line. SCX phases 2/6 leave the
 	// write port PPU-owned one dot beyond the coarse HBlank unlock.
 	startupOAMWriteOpenAt uint64
+	firstFrame            bool
 
 	// CGB-specific features
 	cgbMode       bool  // CGB mode
@@ -328,6 +329,7 @@ func New(b *io.Bus, s *scheduler.Scheduler) *PPU {
 		// is the screen turning off?
 		if p.enabled && v&types.Bit7 == 0 {
 			p.enabled = false
+			p.firstFrame = false
 
 			// the screen should only be turned off in VBlank
 			if p.mode != ModeVBlank {
@@ -359,6 +361,7 @@ func New(b *io.Bus, s *scheduler.Scheduler) *PPU {
 		} else if !p.enabled && v&types.Bit7 != 0 {
 			p.enabled = true
 			p.cgbMode = b.IsGBCCart() && b.IsGBC()
+			p.firstFrame = true
 
 			p.frameDot = p.s.Cycle()
 
@@ -1662,6 +1665,7 @@ func (p *PPU) handleOffscreenLine() {
 		p.ly = 0
 		p.winTriggerWy = false
 		p.wly = 255
+		p.firstFrame = false
 		p.frameDot = p.s.Cycle()
 		p.lineState = HBlankUpdateOAM
 		p.handleVisualLine()
@@ -2153,7 +2157,7 @@ func (p *PPU) statUpdate() {
 	}
 
 	// update LYC_EQ_LY flag
-	if p.lyForComparison != 0xffff || (p.b.Model() <= types.DMGABC || p.b.Model().IsCGB()) && !p.s.DoubleSpeed() {
+	if p.lyForComparison != 0xffff || (p.b.Model() == types.DMG0 || p.b.Model() == types.DMGABC || p.b.Model() == types.DMGC || p.b.Model() == types.Unset || p.b.Model().IsCGB()) && !p.s.DoubleSpeed() {
 		// 0xffff marks a temporarily disabled LY comparison during
 		// scanline / VBlank handovers. Never truncate that sentinel
 		// to 0xff: if LYC is also 0xff, it would falsely assert STAT's

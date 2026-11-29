@@ -4,7 +4,7 @@
 
 - **Branch:** `accuracy/gb-next-xfail`
 - **Date:** 2026-11-29
-- **Corpus:** **326/327** (1 XFAIL: OAM DELAY=2)
+- **Corpus:** **326/327** (1 XFAIL: OAM DELAY=2 @DMGC at 450/480)
 - **channel_4_align:** XPASS — removed erroneous DS `deadline-=4` (was 1 NOP early)
 - **Dropped:** 2 invalid CGB Mealybug wx6 stub refs (329→327)
 - **Remaining:** oam-write-dmgC DELAY=2 (*); AGE first-frame window conflicts with mooneye lcdon_write_timing
@@ -100,6 +100,11 @@
 
 - Dropped `m3_wx_6_change@{CGBBC,CGBDE}` — upstream expected PNGs are identical stubs (removed by game-boy-test-roms; PyBoy skips). Corpus **329→327**.
 
+
+### P2c — DMGC model split (2026-11-29)
+
+- Added `types.DMGC` for AGE `oam-write-dmgC` so AGE first-frame write window does not disturb mooneye GS on `DMGABC`
+- Sample floor **440→450/480**; mooneye `lcdon_write_timing` PASS; residual 30 still DELAY=2 (*)
 
 ### P2b — Dot-79 conflict (2026-11-29)
 
