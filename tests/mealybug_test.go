@@ -29,6 +29,15 @@ var mealybugPPUTests = []string{
 	"m3_wx_6_change",
 }
 
+// Upstream mealybug-tearoom expected/CPU CGB {C,D}/m3_wx_{4,5,6}_change.png
+// (and m3_lcdc_win_en_change_multiple_wx) are placeholder stubs — byte-
+// identical near-white PNGs, not hardware captures. game-boy-test-roms
+// deletes them; PyBoy skips them. Do not score against stubs.
+var mealybugInvalidReferences = map[string]bool{
+	"m3_wx_6_change@CGBBC": true,
+	"m3_wx_6_change@CGBDE": true,
+}
+
 type mealybugReference struct {
 	model types.Model
 	dir   string
@@ -62,6 +71,9 @@ func newMealybugCollection(suite *TestSuite) *TestCollection {
 			}
 			base := newBasicTest(rom, ref.model)
 			base.name = name + "@" + ref.model.String()
+			if mealybugInvalidReferences[base.name] {
+				continue
+			}
 			col.AddTests(&mealybugTest{basicTest: base, expectedImage: expected})
 		}
 	}

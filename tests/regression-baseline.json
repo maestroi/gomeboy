@@ -948,24 +948,6 @@
       "expected": "pass"
     },
     {
-      "id": "mealybug/ppu/m3_wx_6_change@CGBBC",
-      "suite": "mealybug",
-      "collection": "ppu",
-      "name": "m3_wx_6_change@CGBBC",
-      "model": "CGBBC",
-      "expected": "fail",
-      "reason": "Measured Mealybug PPU screenshot mismatch: 19819 RGB pixels against pinned CGBBC reference at LD B,B (revision 70e88fb90b59d)"
-    },
-    {
-      "id": "mealybug/ppu/m3_wx_6_change@CGBDE",
-      "suite": "mealybug",
-      "collection": "ppu",
-      "name": "m3_wx_6_change@CGBDE",
-      "model": "CGBDE",
-      "expected": "fail",
-      "reason": "Measured Mealybug PPU screenshot mismatch: 19819 RGB pixels against pinned CGBDE reference at LD B,B (revision 70e88fb90b59d)"
-    },
-    {
       "id": "mealybug/ppu/m3_wx_6_change@DMG",
       "suite": "mealybug",
       "collection": "ppu",

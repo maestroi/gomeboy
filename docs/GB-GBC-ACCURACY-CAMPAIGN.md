@@ -4,8 +4,8 @@
 
 - **Branch:** `accuracy/gb-next-xfail`
 - **Date:** 2026-11-29
-- **Corpus:** **326/329** (3 XFAIL) after Mealybug DMG WX=6 XPASS
-- **In-flight:** OAM DELAY=2; CGB Mealybug WX=6 stubs
+- **Corpus:** **326/327** (1 XFAIL) — dropped 2 invalid CGB Mealybug wx6 stub refs
+- **In-flight:** OAM DELAY=2 residual (*); AGE first-frame write window blocked by mooneye
 
 ## Completed
 
@@ -62,11 +62,10 @@
 ### P2 — DMG OAM-write DELAY=2 (440/480) — BLOCKED
 
 - All 40 misses are probe DELAY=2; AGE `oam-write.inc` marks that line `(*)` LCD-off history dependent (TODO even in AGE)
-- Glitched-line early OAM WUnlock: no AGE gain — reverted
-- Re-diagnosed (write-port trace: PPU line dot at each `ld [hl+],a`; probes are +4 dots apart, so every sample is a 1-in-4-dot boundary test). Required DMG-C DELAY=2 verdicts (A=accepted, B=blocked), SCX 4-7: `ABAB BABA ABAB`; SCX 0-3 differ only in the Mode-3-end samples (1,3,5,7). I.e. samples 0-3 behave like DELAY 1 (earlier phase), samples 4-7 like DELAY 3 (later phase), samples 8-11 like DELAY 1 again
-- Current model fails 40 samples = 8 SCX x ~5: s0 (line-0 glitched Mode-3 start, raw dot 79: we block, DMG-C accepts), s1/s3 (Mode-3 end, dot 255: we accept at SCX 0/1, DMG-C blocks), s4/s6 (Mode-2 lock at 142→143 f0 and 153→0 f1 edge, dot 455: we accept, DMG-C blocks), s5/s7 (SCX 0 and SCX 4-7 flips in opposite directions)
-- **Why no principled fix**: the same event type needs opposite shifts — Mode-2 write lock at 142→143 is "late" (>455) for f1 s10 and for 0→1 s2/s8, but "early" (≤455) for f0 s4 and 153→0 s6. No uniform per-event offset, per-model constant, or SCX rule can satisfy both; only a frame-count/LCD-off-history phase variable could, which is exactly AGE's TODO (a (*) line that changes when more than 2 frames are measured; not seen on CGB-B/E). Fitting it would be a per-(frame,line,SCX) table — overfit, not shipped
-- No code change; `cpuOAMWriteOpen` trace (env-gated) was temporary and reverted. Baseline stays **440/480**
+- **Tried AGE first-frame LY0 window** (`line_clks < 84` open, then closed until `84+172+(scx>=6?4:0)`): sample floor **440→450** but **regresses mooneye `lcdon_write_timing-GS`** — reverted (`bade2b72`)
+- Narrower Mode-3-only open still broke lcdon_write_timing; odd-alignment / Mode-2-overlap experiments did not help residual 30
+- Remaining need LCD-off-history phase beyond AGE's published formula; no overfit table shipped
+- Baseline stays **440/480**
 
 ### P3b/c/d — X=0 absorb / spx0 stall / flat align — FAILED
 
@@ -89,15 +88,17 @@
 
 - HBlankUpdateOAM `bus&p.ly` never hit lcd-align sample phase without the LCD clock model
 
-## Remaining XFAIL (3)
+## Remaining XFAIL (1)
 
 | Family | Count | Notes |
 |---|---|---|
-| Mealybug wx6 CGB | 2 | CGB C/D expected PNGs are byte-identical stubs |
-| OAM write DMG | 1 | DELAY=2 history (*) |
+| OAM write DMG | 1 | DELAY=2 history (*); AGE first-frame window conflicts with mooneye |
+
+## Corpus hygiene
+
+- Dropped `m3_wx_6_change@{CGBBC,CGBDE}` — upstream expected PNGs are identical stubs (removed by game-boy-test-roms; PyBoy skips). Corpus **329→327**.
 
 ## Next action
 
-1. Skip inventing CGB Mealybug refs
-2. OAM DELAY=2 if a principled LCD-off-history model appears
-3. Otherwise document corpus 326/329 as GB ceiling pending real CGB photos / AGE (*)
+1. OAM DELAY=2 (*) if a model compatible with mooneye lcdon_write_timing appears
+2. Practical ceiling: **326/327** until AGE (*) LCD-off-history is solved
