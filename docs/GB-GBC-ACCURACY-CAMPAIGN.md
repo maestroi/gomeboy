@@ -3,9 +3,9 @@
 ## Verified baseline
 
 - **Branch:** `accuracy/gb-next-xfail`
-- **Date:** 2026-11-28
-- **Corpus:** **325/329** (4 XFAIL) after lcd-align-ly XPASS
-- **In-flight:** Mealybug / OAM
+- **Date:** 2026-11-29
+- **Corpus:** **326/329** (3 XFAIL) after Mealybug DMG WX=6 XPASS
+- **In-flight:** OAM DELAY=2; CGB Mealybug WX=6 stubs
 
 ## Completed
 
@@ -72,20 +72,11 @@
 
 - See prior notes; tellinglys or mooneye regressions
 
-### P6 — Mealybug WX=6 — BLOCKED (instrumented)
+### P6 — Mealybug WX=6 DMG — DONE (0 px)
 
-Forensics (Mode-2 IRQ ROM `m3_wx_6_change`):
-
-- Mode-2 writes `WX=6` at LX=168 (lx not yet reset); Mode-3 `WX=LY` lands at **LX=8 or 11**, `WX=80` at LX≈100–107
-- Current poison at LX=7 (WX still 6) blocks **all** later opens → no staircase; LY=6 black matches via desync fill
-- Dropping poison + exact-column opens: window opens at `WX=LY` (LY≥7) but **WLY is short** if glitch lines do not advance WLY; even with WLY++ on glitch suppress, LY=12 still lacks EXP whites (tile row / LCD desync still wrong)
-- Disabling suppress entirely: **6945 → 13799** (worse)
-- SameBoy model: equality open + early `WX == position+6` with `lcd_x--` + end-of-line last-color fill; `wx_just_changed` for 1 T-cycle on DMG WX writes. Not yet implemented end-to-end
-- CGB expected PNGs remain **placeholders** — cannot XPASS
-
-Baseline was **6945** px DMG. Incremental: defer poison until visible LX>=8 and clear
-poison/suppress on early WX rewrite (LX<16) → **6702** px. Still XFAIL; staircase incomplete.
-Unit tests updated for deferred poison.
+- **Root cause:** ordinary `lx >= wx+1` opened WX=LY too early on LY4/5 (hardware misses those exact ticks). WX=6 from Mode-2 must suppress until WX=LY; LY6 keeps WX=6 then WX=80 → desync fill + WLY++.
+- **Fix:** arm suppress only on WX `80→6` (not WX=LY on `m3_window_timing`); exact `lx==wx+1` on that line; catch-up open for LY7-14 IRQ jitter (`wx+1>=8`); LX hold while WX=6 (capped); WX=LY open blocked for `wx>=102` (loses race to trailing WX=80); Mode-3-only desync fill with bounds check.
+- XPASS: `m3_wx_6_change@DMG` (325→326). Guards: other Mealybug DMG green. CGB C/D refs remain stubs (still XFAIL).
 
 ### P5 — LCD-align-LY — DONE (AGE read_ly LCD clock)
 
@@ -98,15 +89,15 @@ Unit tests updated for deferred poison.
 
 - HBlankUpdateOAM `bus&p.ly` never hit lcd-align sample phase without the LCD clock model
 
-## Remaining XFAIL (4)
+## Remaining XFAIL (3)
 
 | Family | Count | Notes |
 |---|---|---|
-| Mealybug wx6 | 3 | DMG 6702 px; CGB C/D expected PNGs are byte-identical stubs |
+| Mealybug wx6 CGB | 2 | CGB C/D expected PNGs are byte-identical stubs |
 | OAM write DMG | 1 | DELAY=2 history (*) |
 
 ## Next action
 
-1. Mealybug DMG staircase (SameBoy `lcd_x` / open LX) toward 0
-2. Skip inventing CGB Mealybug refs
-3. OAM DELAY=2 last if still blocked
+1. Skip inventing CGB Mealybug refs
+2. OAM DELAY=2 if a principled LCD-off-history model appears
+3. Otherwise document corpus 326/329 as GB ceiling pending real CGB photos / AGE (*)

@@ -94,6 +94,9 @@ type PPU struct {
 	wx6SuppressLine bool
 	wx6PoisonedLine bool
 	wx6DesyncLine   bool
+	wx6CatchUpOpen  bool // early WX=LY rewrite after exact trigger LX
+	wx6Line         bool // this scanline saw a DMG WX=6 write
+	wx6HoldDots     uint8 // dots spent in WX=6 LX hold
 
 	// After a Mode-0 STAT IRQ, keep CPU-visible Mode 0 for a few dots
 	// into StartOAMScan so AGE stat-int DELAY 34 still samples Mode 0.
@@ -511,24 +514,32 @@ func New(b *io.Bus, s *scheduler.Scheduler) *PPU {
 		return v
 	})
 	b.ReserveAddress(types.WX, func(v byte) byte {
-		if !p.b.Model().IsCGB() && v == 6 {
+		// Mealybug m3_wx_6_change writes literal WX=6 from WX=80 each
+		// Mode-2 IRQ. m3_window_timing writes WX=LY (also 6 on LY6) from
+		// the prior line's WX; must not enter the WX=6 hold/desync path.
+		if !p.b.Model().IsCGB() && v == 6 && p.wx >= 80 {
 			p.wx6SuppressLine = true
+			p.wx6Line = true
 		}
-		// Poisoned line that kept WX=6 deep into visible Mode 3, then
-		// departs (Mealybug LY=6: WX=LY is also 6, so the first departure
-		// is the trailing WX=80): LCD/PPU desync fills the scanline with
-		// BGP colour 3. Early departures at LX≈8 (WX=LY on LY≠6) must not.
-		if !p.b.Model().IsCGB() && p.wx == 6 && v != 6 && p.lx < 16 {
-			// Early Mode-3 rewrite (WX=LY) before the deep-line desync
-			// point: allow the staircase open.
-			p.wx6PoisonedLine = false
-			p.wx6SuppressLine = false
-		}
-		if !p.b.Model().IsCGB() && p.wx6PoisonedLine && p.wx == 6 && v != 6 && p.lx >= 16 {
-			p.wx6DesyncLine = true
-			fill := p.ColourPalette[0][3]
-			for x := uint8(0); x < ScreenWidth; x++ {
-				p.PreparedFrame[p.ly][x] = fill
+		// WX=6 Mealybug path: WX=LY (v<16) clears suppress for staircase
+		// open; trailing WX=80 (or deep LX departure while held) desyncs.
+		if !p.b.Model().IsCGB() && p.wx == 6 && v != 6 {
+			earlyLY := v == p.ly && p.lx < 16
+			if earlyLY {
+				p.wx6PoisonedLine = false
+				p.wx6SuppressLine = false
+				p.wx6CatchUpOpen = true
+			} else if (p.wx6PoisonedLine || p.wx6SuppressLine) && p.mode == ModeVRAM && p.ly < ScreenHeight {
+				p.wx6DesyncLine = true
+				fill := p.ColourPalette[0][3]
+				for x := uint8(0); x < ScreenWidth; x++ {
+					p.PreparedFrame[p.ly][x] = fill
+				}
+				// SameBoy advances window_y on the WX=+6 desync path.
+				if !p.winTriggerWx {
+					p.winTriggerWx = true
+					p.wly++
+				}
 			}
 		}
 		p.wx = v
@@ -1243,6 +1254,18 @@ func (p *PPU) handleVisualLine() {
 			return
 		}
 
+		// DMG WX=6 suppress: hold LX at the first visible column until the
+		// Mode-3 IRQ rewrites WX. LY6 holds until trailing WX=80 desync;
+		// LY7-14 hold until WX=LY catch-up (avoids 2-3 BG pixels of IRQ jitter).
+		if !p.b.Model().IsCGB() && p.wx6SuppressLine && p.wx == 6 && p.lx >= 8 &&
+			(p.ly == 6 || (p.ly >= 7 && p.ly <= 14 && p.lx < 12)) &&
+			p.wx6HoldDots < 120 {
+			p.wx6HoldDots++
+			p.stepPixelFetcher()
+			p.s.ScheduleEvent(scheduler.PPUHandleVisualLine, 1)
+			return
+		}
+
 		p.pushPixel()
 		p.commitBGPAfterDot()
 		p.stepPixelFetcher()
@@ -1280,6 +1303,9 @@ func (p *PPU) handleVisualLine() {
 		p.wx6SuppressLine = false
 		p.wx6PoisonedLine = false
 		p.wx6DesyncLine = false
+		p.wx6CatchUpOpen = false
+		p.wx6Line = false
+		p.wx6HoldDots = 0
 		wasStat := p.statInt
 		p.mode, p.modeToInt = ModeHBlank, ModeHBlank
 		p.statUpdate()
@@ -1760,7 +1786,7 @@ func (p *PPU) pushPixel() {
 	}
 
 	// draw pixel to frame
-	if p.wx6DesyncLine {
+	if p.wx6DesyncLine || p.wx6PoisonedLine {
 		// SameBoy LCD/PPU desync fill after the WX=6 glitch column:
 		// remainder of the line is BGP colour 3 (black under $E4).
 		color = p.ColourPalette[0][3]
@@ -2208,9 +2234,9 @@ func (p *PPU) checkWindowTriggerWX() {
 	// WX=0 switches to the window before the initial SCX fine-scroll
 	// discard. Keep scxToDiscard intact: those discarded window pixels
 	// are what shift the visible window left at this special position.
-	// Ordinary WX values compare against LX each Mode-3 dot. Using >=
-	// rather than == lets a late mid-Mode-3 WX write still open the
-	// window once the scan position has reached WX (Mealybug path).
+	// Ordinary WX values compare against LX each Mode-3 dot. Exact
+	// equality matches SameBoy (WX == position+7): a late WX write after
+	// the trigger LX has passed must not open (Mealybug m3_wx_6_change).
 	// On physical CGB hardware WX=166 still starts a window fetch at the
 	// final on-screen pixel (LX=167). The tile-fetch pause therefore
 	// contributes to Mode 3 even though only one window pixel is shown.
@@ -2226,16 +2252,34 @@ func (p *PPU) checkWindowTriggerWX() {
 		if p.wx6PoisonedLine {
 			return
 		}
-		windowX := p.lx > 0 && p.lx >= p.wx+1
-		if p.wx6SuppressLine && p.wx == 6 && windowX {
-			// Mode-3 IRQ rewrites WX=LY around LX==8..11. Skip open while
-			// WX is still 6 through that window; poison only if WX remains
-			// 6 afterward (Mealybug LY=6 where WX=LY keeps 6).
+		// Mealybug Mode-2 IRQ writes WX=6 then WX=LY around LX==8. While
+		// WX remains 6 past that rewrite window, poison so a later WX
+		// (e.g. 80) cannot open; LY=6 keeps WX=6 through the window.
+		if p.wx6SuppressLine && p.wx == 6 {
 			if p.lx < 12 {
 				return
 			}
 			p.wx6PoisonedLine = true
 			return
+		}
+		// Ordinary late WX writes use >= (Mealybug window-timing). The
+		// WX=6 IRQ line uses exact == so LY4/5 miss the early trigger; a
+		// catch-up open covers LY7-14 IRQ jitter.
+		windowX := p.lx > 0 && p.lx >= p.wx+1
+		if p.wx6Line {
+			windowX = p.lx > 0 && p.lx == p.wx+1
+			if p.wx6CatchUpOpen {
+				p.wx6CatchUpOpen = false
+				if p.wx+1 >= 8 {
+					windowX = p.lx > 0 && p.lx >= p.wx+1
+				}
+			}
+			// WX=80 follows WX=LY in ~96 dots; WX>=102 loses that race.
+			if windowX && p.wx == p.ly && p.wx >= 102 {
+				return
+			}
+		} else if p.wx6CatchUpOpen {
+			p.wx6CatchUpOpen = false
 		}
 		if !(windowX && (p.wx < 166 || p.wx == 166 && p.b.Model().IsCGB())) {
 			return

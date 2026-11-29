@@ -971,8 +971,7 @@
       "collection": "ppu",
       "name": "m3_wx_6_change@DMG",
       "model": "DMG",
-      "expected": "fail",
-      "reason": "Measured Mealybug PPU screenshot mismatch: 6945 RGB pixels against pinned DMG reference at LD B,B (WX=6 desync fill on LY=6)"
+      "expected": "pass"
     },
     {
       "id": "mooneye/acceptance/add_sp_e_timing",

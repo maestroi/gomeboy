@@ -9,6 +9,7 @@ import (
 func TestDMGWX6WriteSuppressesSameLineOpen(t *testing.T) {
 	p := newWindowWXTriggerTestPPU(types.DMGABC)
 	p.mode = ModeOAM
+	p.wx = 80
 	p.b.Write(types.WX, 6)
 	if !p.wx6SuppressLine {
 		t.Fatal("WX=6 write should arm same-line suppress")
@@ -49,6 +50,7 @@ func TestDMGWX6WriteSuppressesSameLineOpen(t *testing.T) {
 func TestDMGWX6LateDepartureDesyncs(t *testing.T) {
 	p := newWindowWXTriggerTestPPU(types.DMGABC)
 	p.mode = ModeOAM
+	p.wx = 80
 	p.b.Write(types.WX, 6)
 	p.mode = ModeVRAM
 	p.lx = 12
@@ -66,12 +68,15 @@ func TestDMGWX6LateDepartureDesyncs(t *testing.T) {
 func TestDMGWX6EarlyDepartureNoDesync(t *testing.T) {
 	p := newWindowWXTriggerTestPPU(types.DMGABC)
 	p.mode = ModeOAM
+	p.wx = 80
 	p.b.Write(types.WX, 6)
 	p.mode = ModeVRAM
 	p.lx = 7
 	p.checkWindowTriggerWX()
+	p.ly = 7
 	p.lx = 8
-	p.b.Write(types.WX, 4)
+	// WX=LY for LY=7: trigger LX is WX+1=8 (exact match).
+	p.b.Write(types.WX, 7)
 	if p.wx6DesyncLine {
 		t.Fatal("early WX=LY departure must not desync")
 	}
@@ -80,7 +85,7 @@ func TestDMGWX6EarlyDepartureNoDesync(t *testing.T) {
 	}
 	p.checkWindowTriggerWX()
 	if !p.winTriggerWx {
-		t.Fatal("early rewrite to WX=4 must open at LX=8")
+		t.Fatal("early rewrite to WX=7 must open at exact LX=8")
 	}
 }
 
