@@ -100,6 +100,13 @@
 
 - Dropped `m3_wx_6_change@{CGBBC,CGBDE}` — upstream expected PNGs are identical stubs (removed by game-boy-test-roms; PyBoy skips). Corpus **329→327**.
 
+
+### P2b — Dot-79 conflict (2026-11-29)
+
+- Opening DMG OAM writes only for `elapsed==79` (Mode-3 start) raises AGE to **448/480** but fails mooneye `lcdon_write_timing-GS`
+- Windows `[80,84)` keep mooneye green but gain **0** AGE samples
+- Same tick is required by AGE dmgC DELAY=2 s0 and forbidden by mooneye GS — needs LCD-off-history or revision split, not a uniform open
+
 ## Next action
 
 1. OAM DELAY=2 (*) if a model compatible with mooneye lcdon_write_timing appears
