@@ -57,6 +57,7 @@ func (p *PPU) SnapshotInto(dst *State) {
 		LineState:                p.lineState,
 		OffscreenLineState:       p.offscreenLineState,
 		GlitchedLineState:        p.glitchedLineState,
+		FirstFrame:               p.firstFrame,
 		LineDot:                  p.lineDot,
 		FrameDot:                 p.frameDot,
 		CGBMode:                  p.cgbMode,

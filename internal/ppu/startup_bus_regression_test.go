@@ -35,13 +35,19 @@ func TestLCDEnableBusLocks(t *testing.T) {
 
 			// The fixture has no CGB cartridge, so LCD startup uses the
 			// DMG-compatible path: one initial dot plus 76 scan dots.
+			// AGE DMG first-frame OAM writes stay open until line_clks 84;
+			// CGB compatibility still takes the coarse write lock at 77.
 			s.Tick(77)
 			b.Write(0xfe00, 0x77)
-			if got := b.Get(0xfe00); got != 0x66 {
-				t.Fatalf("OAM write bypassed the startup write lock: got %#02x", got)
-			}
-			if got := b.Read(0xfe00); got != 0x66 {
-				t.Fatalf("OAM read closed at the earlier write-only edge: got %#02x", got)
+			if model.IsCGB() {
+				if got := b.Get(0xfe00); got != 0x66 {
+					t.Fatalf("OAM write bypassed the startup write lock: got %#02x", got)
+				}
+				if got := b.Read(0xfe00); got != 0x66 {
+					t.Fatalf("OAM read closed at the earlier write-only edge: got %#02x", got)
+				}
+			} else if got := b.Get(0xfe00); got != 0x77 {
+				t.Fatalf("DMG first-frame OAM write closed before line_clks 84: got %#02x", got)
 			}
 
 			s.Tick(2)

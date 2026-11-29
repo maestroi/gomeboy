@@ -14,6 +14,21 @@ func (p *PPU) cpuOAMWriteOpen(defaultOpen bool) bool {
 	if !p.enabled {
 		return defaultOpen
 	}
+	// AGE is_oam_writable DMG first-frame LY0.
+	if !p.b.Model().IsCGB() && p.firstFrame && p.ly == 0 && p.s.Cycle() >= p.lineDot {
+		lineClks := int(p.s.Cycle() - p.lineDot)
+		scxExtra := 0
+		if p.scx >= 6 {
+			scxExtra = 4
+		}
+		mode0Open := 84 + 172 + scxExtra
+		if lineClks < 84 {
+			return true
+		}
+		if lineClks < mode0Open {
+			return false
+		}
+	}
 	if defaultOpen {
 		// On the abbreviated first LCD-on line, the physical CGB
 		// compatibility-mode CPU OAM write port may remain locked
