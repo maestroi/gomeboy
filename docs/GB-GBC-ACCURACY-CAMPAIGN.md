@@ -4,9 +4,10 @@
 
 - **Branch:** `accuracy/gb-next-xfail`
 - **Date:** 2026-11-29
-- **Corpus:** **326/327** (1 XFAIL) — dropped 2 invalid CGB Mealybug wx6 stub refs
-- **In-flight:** OAM DELAY=2 residual (*)
+- **Corpus:** **326/327** (1 XFAIL: OAM DELAY=2)
 - **channel_4_align:** XPASS — removed erroneous DS `deadline-=4` (was 1 NOP early)
+- **Dropped:** 2 invalid CGB Mealybug wx6 stub refs (329→327)
+- **Remaining:** oam-write-dmgC DELAY=2 (*); AGE first-frame window conflicts with mooneye lcdon_write_timing
 
 ## Completed
 

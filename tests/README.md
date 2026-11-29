@@ -2,13 +2,13 @@
 
 This report is generated from the structured per-test result set used by CI and evaluated against `tests/regression-baseline.json`. PASS and XFAIL match the checked-in baseline; REGRESSION, XPASS, new, missing, or model-change entries require review.
 
-![progress](https://progress-bar.xyz/5/?scale=100&title=passing%2018,%20failing%20311&width=500)
+![progress](https://progress-bar.xyz/99/?scale=100&title=passing%20326,%20failing%201&width=500)
 
 | Status | Count |
 | --- | ---: |
-| PASS | 18 |
-| XFAIL | 3 |
-| REGRESSION | 308 |
+| PASS | 326 |
+| XFAIL | 1 |
+| REGRESSION | 0 |
 | XPASS | 0 |
 | New tests | 0 |
 | Missing tests | 0 |
@@ -51,16 +51,16 @@ is compared against a reference image from a known good emulator.
 # Test Results
 | Test Suite | Pass Rate | Tests Passed | Tests Failed | Tests Total |
 | --- | --- | --- | --- | --- |
-| acid2 | 0% | 0 | 4 | 4 |
-| age | 0% | 0 | 55 | 55 |
-| blarrg | 0% | 0 | 43 | 43 |
-| bully | 0% | 0 | 2 | 2 |
-| little-things-gb | 0% | 0 | 4 | 4 |
-| mealybug | 0% | 0 | 18 | 18 |
-| mooneye | 0% | 0 | 114 | 114 |
-| samesuite | 21% | 18 | 64 | 82 |
-| scribbltests | 0% | 0 | 5 | 5 |
-| strikethrough | 0% | 0 | 2 | 2 |
+| acid2 | 100% | 4 | 0 | 4 |
+| age | 98% | 54 | 1 | 55 |
+| blarrg | 100% | 43 | 0 | 43 |
+| bully | 100% | 2 | 0 | 2 |
+| little-things-gb | 100% | 4 | 0 | 4 |
+| mealybug | 100% | 16 | 0 | 16 |
+| mooneye | 100% | 114 | 0 | 114 |
+| samesuite | 100% | 82 | 0 | 82 |
+| scribbltests | 100% | 5 | 0 | 5 |
+| strikethrough | 100% | 2 | 0 | 2 |
 
 ## Per-test results
 
@@ -69,472 +69,470 @@ is compared against a reference image from a known good emulator.
 #### cgb-acid2
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| cgb-acid-hell | pass | fail | regression | expected pass, observed failure |
-| cgb-acid2 | pass | fail | regression | expected pass, observed failure |
+| cgb-acid-hell | pass | pass | pass |  |
+| cgb-acid2 | pass | pass | pass |  |
 
 #### dmg-acid2
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| dmg-acid2 (CGB) | pass | fail | regression | expected pass, observed failure |
-| dmg-acid2 (DMG) | pass | fail | regression | expected pass, observed failure |
+| dmg-acid2 (CGB) | pass | pass | pass |  |
+| dmg-acid2 (DMG) | pass | pass | pass |  |
 
 ### age
 
 #### halt
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| ei-halt-dmgC-cgbBCE@CGBBC | pass | fail | regression | expected pass, observed failure |
-| ei-halt-dmgC-cgbBCE@CGBDE | pass | fail | regression | expected pass, observed failure |
-| ei-halt-dmgC-cgbBCE@DMG | pass | fail | regression | expected pass, observed failure |
-| halt-m0-interrupt-dmgC-cgbBCE@CGBBC | pass | fail | regression | expected pass, observed failure |
-| halt-m0-interrupt-dmgC-cgbBCE@CGBDE | pass | fail | regression | expected pass, observed failure |
-| halt-m0-interrupt-dmgC-cgbBCE@DMG | pass | fail | regression | expected pass, observed failure |
-| halt-prefetch-dmgC-cgbBCE@CGBBC | pass | fail | regression | expected pass, observed failure |
-| halt-prefetch-dmgC-cgbBCE@CGBDE | pass | fail | regression | expected pass, observed failure |
-| halt-prefetch-dmgC-cgbBCE@DMG | pass | fail | regression | expected pass, observed failure |
+| ei-halt-dmgC-cgbBCE@CGBBC | pass | pass | pass |  |
+| ei-halt-dmgC-cgbBCE@CGBDE | pass | pass | pass |  |
+| ei-halt-dmgC-cgbBCE@DMG | pass | pass | pass |  |
+| halt-m0-interrupt-dmgC-cgbBCE@CGBBC | pass | pass | pass |  |
+| halt-m0-interrupt-dmgC-cgbBCE@CGBDE | pass | pass | pass |  |
+| halt-m0-interrupt-dmgC-cgbBCE@DMG | pass | pass | pass |  |
+| halt-prefetch-dmgC-cgbBCE@CGBBC | pass | pass | pass |  |
+| halt-prefetch-dmgC-cgbBCE@CGBDE | pass | pass | pass |  |
+| halt-prefetch-dmgC-cgbBCE@DMG | pass | pass | pass |  |
 
 #### lcd-align-ly
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| lcd-align-ly-cgbBC@CGBBC | pass | fail | regression | expected pass, observed failure |
-| lcd-align-ly-cgbE@CGBDE | pass | fail | regression | expected pass, observed failure |
+| lcd-align-ly-cgbBC@CGBBC | pass | pass | pass |  |
+| lcd-align-ly-cgbE@CGBDE | pass | pass | pass |  |
 
 #### ly
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| ly-cgbE@CGBDE | pass | fail | regression | expected pass, observed failure |
-| ly-dmgC-cgbBC@CGBBC | pass | fail | regression | expected pass, observed failure |
-| ly-dmgC-cgbBC@DMG | pass | fail | regression | expected pass, observed failure |
-| ly-ncmBC@CGBBC | pass | fail | regression | expected pass, observed failure |
-| ly-ncmE@CGBDE | pass | fail | regression | expected pass, observed failure |
+| ly-cgbE@CGBDE | pass | pass | pass |  |
+| ly-dmgC-cgbBC@CGBBC | pass | pass | pass |  |
+| ly-dmgC-cgbBC@DMG | pass | pass | pass |  |
+| ly-ncmBC@CGBBC | pass | pass | pass |  |
+| ly-ncmE@CGBDE | pass | pass | pass |  |
 
 #### oam
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| oam-read-cgbE@CGBDE | pass | fail | regression | expected pass, observed failure |
-| oam-read-dmgC-cgbBC@CGBBC | pass | fail | regression | expected pass, observed failure |
-| oam-read-dmgC-cgbBC@DMG | pass | fail | regression | expected pass, observed failure |
-| oam-read-ncmBC@CGBBC | pass | fail | regression | expected pass, observed failure |
-| oam-read-ncmE@CGBDE | pass | fail | regression | expected pass, observed failure |
-| oam-write-cgbBCE@CGBBC | pass | fail | regression | expected pass, observed failure |
-| oam-write-cgbBCE@CGBDE | pass | fail | regression | expected pass, observed failure |
+| oam-read-cgbE@CGBDE | pass | pass | pass |  |
+| oam-read-dmgC-cgbBC@CGBBC | pass | pass | pass |  |
+| oam-read-dmgC-cgbBC@DMG | pass | pass | pass |  |
+| oam-read-ncmBC@CGBBC | pass | pass | pass |  |
+| oam-read-ncmE@CGBDE | pass | pass | pass |  |
+| oam-write-cgbBCE@CGBBC | pass | pass | pass |  |
+| oam-write-cgbBCE@CGBDE | pass | pass | pass |  |
 | oam-write-dmgC@DMG | fail | fail | xfail | Known AGE v7.0 failure at pinned cd3f654d13bf baseline |
-| oam-write-ncmBCE@CGBBC | pass | fail | regression | expected pass, observed failure |
-| oam-write-ncmBCE@CGBDE | pass | fail | regression | expected pass, observed failure |
+| oam-write-ncmBCE@CGBBC | pass | pass | pass |  |
+| oam-write-ncmBCE@CGBDE | pass | pass | pass |  |
 
 #### stat-interrupt
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| stat-int-dmgC-cgbBCE@CGBBC | pass | fail | regression | expected pass, observed failure |
-| stat-int-dmgC-cgbBCE@CGBDE | pass | fail | regression | expected pass, observed failure |
-| stat-int-dmgC-cgbBCE@DMG | pass | fail | regression | expected pass, observed failure |
-| stat-int-ncmBCE@CGBBC | pass | fail | regression | expected pass, observed failure |
-| stat-int-ncmBCE@CGBDE | pass | fail | regression | expected pass, observed failure |
+| stat-int-dmgC-cgbBCE@CGBBC | pass | pass | pass |  |
+| stat-int-dmgC-cgbBCE@CGBDE | pass | pass | pass |  |
+| stat-int-dmgC-cgbBCE@DMG | pass | pass | pass |  |
+| stat-int-ncmBCE@CGBBC | pass | pass | pass |  |
+| stat-int-ncmBCE@CGBDE | pass | pass | pass |  |
 
 #### stat-mode-sprites
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| stat-mode-sprites-dmgC-cgbBCE@CGBBC | pass | fail | regression | expected pass, observed failure |
-| stat-mode-sprites-dmgC-cgbBCE@CGBDE | pass | fail | regression | expected pass, observed failure |
-| stat-mode-sprites-dmgC-cgbBCE@DMG | pass | fail | regression | expected pass, observed failure |
-| stat-mode-sprites-ds-cgbBCE@CGBBC | pass | fail | regression | expected pass, observed failure |
-| stat-mode-sprites-ds-cgbBCE@CGBDE | pass | fail | regression | expected pass, observed failure |
+| stat-mode-sprites-dmgC-cgbBCE@CGBBC | pass | pass | pass |  |
+| stat-mode-sprites-dmgC-cgbBCE@CGBDE | pass | pass | pass |  |
+| stat-mode-sprites-dmgC-cgbBCE@DMG | pass | pass | pass |  |
+| stat-mode-sprites-ds-cgbBCE@CGBBC | pass | pass | pass |  |
+| stat-mode-sprites-ds-cgbBCE@CGBDE | pass | pass | pass |  |
 
 #### stat-mode-window
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| stat-mode-window-cgbBCE@CGBBC | pass | fail | regression | expected pass, observed failure |
-| stat-mode-window-cgbBCE@CGBDE | pass | fail | regression | expected pass, observed failure |
-| stat-mode-window-dmgC@DMG | pass | fail | regression | expected pass, observed failure |
-| stat-mode-window-ds-cgbBCE@CGBBC | pass | fail | regression | expected pass, observed failure |
-| stat-mode-window-ds-cgbBCE@CGBDE | pass | fail | regression | expected pass, observed failure |
-| stat-mode-window-ncmBCE@CGBBC | pass | fail | regression | expected pass, observed failure |
-| stat-mode-window-ncmBCE@CGBDE | pass | fail | regression | expected pass, observed failure |
+| stat-mode-window-cgbBCE@CGBBC | pass | pass | pass |  |
+| stat-mode-window-cgbBCE@CGBDE | pass | pass | pass |  |
+| stat-mode-window-dmgC@DMG | pass | pass | pass |  |
+| stat-mode-window-ds-cgbBCE@CGBBC | pass | pass | pass |  |
+| stat-mode-window-ds-cgbBCE@CGBDE | pass | pass | pass |  |
+| stat-mode-window-ncmBCE@CGBBC | pass | pass | pass |  |
+| stat-mode-window-ncmBCE@CGBDE | pass | pass | pass |  |
 
 #### stat-mode
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| stat-mode-cgbE@CGBDE | pass | fail | regression | expected pass, observed failure |
-| stat-mode-dmgC-cgbBC@CGBBC | pass | fail | regression | expected pass, observed failure |
-| stat-mode-dmgC-cgbBC@DMG | pass | fail | regression | expected pass, observed failure |
-| stat-mode-ds-cgbBCE@CGBBC | pass | fail | regression | expected pass, observed failure |
-| stat-mode-ds-cgbBCE@CGBDE | pass | fail | regression | expected pass, observed failure |
-| stat-mode-ncmBC@CGBBC | pass | fail | regression | expected pass, observed failure |
-| stat-mode-ncmE@CGBDE | pass | fail | regression | expected pass, observed failure |
+| stat-mode-cgbE@CGBDE | pass | pass | pass |  |
+| stat-mode-dmgC-cgbBC@CGBBC | pass | pass | pass |  |
+| stat-mode-dmgC-cgbBC@DMG | pass | pass | pass |  |
+| stat-mode-ds-cgbBCE@CGBBC | pass | pass | pass |  |
+| stat-mode-ds-cgbBCE@CGBDE | pass | pass | pass |  |
+| stat-mode-ncmBC@CGBBC | pass | pass | pass |  |
+| stat-mode-ncmE@CGBDE | pass | pass | pass |  |
 
 #### vram
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| vram-read-cgbBCE@CGBBC | pass | fail | regression | expected pass, observed failure |
-| vram-read-cgbBCE@CGBDE | pass | fail | regression | expected pass, observed failure |
-| vram-read-dmgC@DMG | pass | fail | regression | expected pass, observed failure |
-| vram-read-ncmBCE@CGBBC | pass | fail | regression | expected pass, observed failure |
-| vram-read-ncmBCE@CGBDE | pass | fail | regression | expected pass, observed failure |
+| vram-read-cgbBCE@CGBBC | pass | pass | pass |  |
+| vram-read-cgbBCE@CGBDE | pass | pass | pass |  |
+| vram-read-dmgC@DMG | pass | pass | pass |  |
+| vram-read-ncmBCE@CGBBC | pass | pass | pass |  |
+| vram-read-ncmBCE@CGBDE | pass | pass | pass |  |
 
 ### blarrg
 
 #### cgb_sound
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| 01-registers | pass | fail | regression | expected pass, observed failure |
-| 02-len ctr | pass | fail | regression | expected pass, observed failure |
-| 03-trigger | pass | fail | regression | expected pass, observed failure |
-| 04-sweep | pass | fail | regression | expected pass, observed failure |
-| 05-sweep details | pass | fail | regression | expected pass, observed failure |
-| 06-overflow on trigger | pass | fail | regression | expected pass, observed failure |
-| 07-len sweep period sync | pass | fail | regression | expected pass, observed failure |
-| 08-len ctr during power | pass | fail | regression | expected pass, observed failure |
-| 09-wave read while on | pass | fail | regression | expected pass, observed failure |
-| 10-wave trigger while on | pass | fail | regression | expected pass, observed failure |
-| 11-regs after power | pass | fail | regression | expected pass, observed failure |
-| 12-wave | pass | fail | regression | expected pass, observed failure |
+| 01-registers | pass | pass | pass |  |
+| 02-len ctr | pass | pass | pass |  |
+| 03-trigger | pass | pass | pass |  |
+| 04-sweep | pass | pass | pass |  |
+| 05-sweep details | pass | pass | pass |  |
+| 06-overflow on trigger | pass | pass | pass |  |
+| 07-len sweep period sync | pass | pass | pass |  |
+| 08-len ctr during power | pass | pass | pass |  |
+| 09-wave read while on | pass | pass | pass |  |
+| 10-wave trigger while on | pass | pass | pass |  |
+| 11-regs after power | pass | pass | pass |  |
+| 12-wave | pass | pass | pass |  |
 
 #### cpu_instrs
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| 01-special | pass | fail | regression | expected pass, observed failure |
-| 02-interrupts | pass | fail | regression | expected pass, observed failure |
-| 03-op sp,hl | pass | fail | regression | expected pass, observed failure |
-| 04-op r,imm | pass | fail | regression | expected pass, observed failure |
-| 05-op rp | pass | fail | regression | expected pass, observed failure |
-| 06-ld r,r | pass | fail | regression | expected pass, observed failure |
-| 07-jr,jp,call,ret,rst | pass | fail | regression | expected pass, observed failure |
-| 08-misc instrs | pass | fail | regression | expected pass, observed failure |
-| 09-op r,r | pass | fail | regression | expected pass, observed failure |
-| 10-bit ops | pass | fail | regression | expected pass, observed failure |
-| 11-op a,(hl) | pass | fail | regression | expected pass, observed failure |
+| 01-special | pass | pass | pass |  |
+| 02-interrupts | pass | pass | pass |  |
+| 03-op sp,hl | pass | pass | pass |  |
+| 04-op r,imm | pass | pass | pass |  |
+| 05-op rp | pass | pass | pass |  |
+| 06-ld r,r | pass | pass | pass |  |
+| 07-jr,jp,call,ret,rst | pass | pass | pass |  |
+| 08-misc instrs | pass | pass | pass |  |
+| 09-op r,r | pass | pass | pass |  |
+| 10-bit ops | pass | pass | pass |  |
+| 11-op a,(hl) | pass | pass | pass |  |
 
 #### dmg_sound
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| 01-registers | pass | fail | regression | expected pass, observed failure |
-| 02-len ctr | pass | fail | regression | expected pass, observed failure |
-| 03-trigger | pass | fail | regression | expected pass, observed failure |
-| 04-sweep | pass | fail | regression | expected pass, observed failure |
-| 05-sweep details | pass | fail | regression | expected pass, observed failure |
-| 06-overflow on trigger | pass | fail | regression | expected pass, observed failure |
-| 07-len sweep period sync | pass | fail | regression | expected pass, observed failure |
-| 08-len ctr during power | pass | fail | regression | expected pass, observed failure |
-| 09-wave read while on | pass | fail | regression | expected pass, observed failure |
-| 10-wave trigger while on | pass | fail | regression | expected pass, observed failure |
-| 11-regs after power | pass | fail | regression | expected pass, observed failure |
-| 12-wave write while on | pass | fail | regression | expected pass, observed failure |
+| 01-registers | pass | pass | pass |  |
+| 02-len ctr | pass | pass | pass |  |
+| 03-trigger | pass | pass | pass |  |
+| 04-sweep | pass | pass | pass |  |
+| 05-sweep details | pass | pass | pass |  |
+| 06-overflow on trigger | pass | pass | pass |  |
+| 07-len sweep period sync | pass | pass | pass |  |
+| 08-len ctr during power | pass | pass | pass |  |
+| 09-wave read while on | pass | pass | pass |  |
+| 10-wave trigger while on | pass | pass | pass |  |
+| 11-regs after power | pass | pass | pass |  |
+| 12-wave write while on | pass | pass | pass |  |
 
 #### halt_bug
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| halt_bug (CGB) | pass | fail | regression | expected pass, observed failure |
-| halt_bug (DMG) | pass | fail | regression | expected pass, observed failure |
+| halt_bug (CGB) | pass | pass | pass |  |
+| halt_bug (DMG) | pass | pass | pass |  |
 
 #### instr_timing
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| instr_timing | pass | fail | regression | expected pass, observed failure |
+| instr_timing | pass | pass | pass |  |
 
 #### interrupt_time
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| interrupt_time (CGB) | pass | fail | regression | expected pass, observed failure |
-| interrupt_time (DMG) | pass | fail | regression | expected pass, observed failure |
+| interrupt_time (CGB) | pass | pass | pass |  |
+| interrupt_time (DMG) | pass | pass | pass |  |
 
 #### mem_timing
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| 01-read_timing | pass | fail | regression | expected pass, observed failure |
-| 02-write_timing | pass | fail | regression | expected pass, observed failure |
-| 03-modify_timing | pass | fail | regression | expected pass, observed failure |
+| 01-read_timing | pass | pass | pass |  |
+| 02-write_timing | pass | pass | pass |  |
+| 03-modify_timing | pass | pass | pass |  |
 
 ### bully
 
 #### bully
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| bully (CGB) | pass | fail | regression | expected pass, observed failure |
-| bully (DMG) | pass | fail | regression | expected pass, observed failure |
+| bully (CGB) | pass | pass | pass |  |
+| bully (DMG) | pass | pass | pass |  |
 
 ### little-things-gb
 
 #### firstwhite
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| firstwhite (CGB) | pass | fail | regression | expected pass, observed failure |
-| firstwhite (DMG) | pass | fail | regression | expected pass, observed failure |
+| firstwhite (CGB) | pass | pass | pass |  |
+| firstwhite (DMG) | pass | pass | pass |  |
 
 #### tellinglys
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| tellinglys (CGB) | pass | fail | regression | expected pass, observed failure |
-| tellinglys (DMG) | pass | fail | regression | expected pass, observed failure |
+| tellinglys (CGB) | pass | pass | pass |  |
+| tellinglys (DMG) | pass | pass | pass |  |
 
 ### mealybug
 
 #### ppu
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| m2_win_en_toggle@CGBBC | pass | fail | regression | expected pass, observed failure |
-| m2_win_en_toggle@CGBDE | pass | fail | regression | expected pass, observed failure |
-| m2_win_en_toggle@DMG | pass | fail | regression | expected pass, observed failure |
-| m3_bgp_change@CGBBC | pass | fail | regression | expected pass, observed failure |
-| m3_bgp_change@CGBDE | pass | fail | regression | expected pass, observed failure |
-| m3_bgp_change@DMG | pass | fail | regression | expected pass, observed failure |
-| m3_lcdc_win_en_change_multiple@CGBBC | pass | fail | regression | expected pass, observed failure |
-| m3_lcdc_win_en_change_multiple@CGBDE | pass | fail | regression | expected pass, observed failure |
-| m3_lcdc_win_en_change_multiple@DMG | pass | fail | regression | expected pass, observed failure |
-| m3_scx_low_3_bits@CGBBC | pass | fail | regression | expected pass, observed failure |
-| m3_scx_low_3_bits@CGBDE | pass | fail | regression | expected pass, observed failure |
-| m3_scx_low_3_bits@DMG | pass | fail | regression | expected pass, observed failure |
-| m3_window_timing@CGBBC | pass | fail | regression | expected pass, observed failure |
-| m3_window_timing@CGBDE | pass | fail | regression | expected pass, observed failure |
-| m3_window_timing@DMG | pass | fail | regression | expected pass, observed failure |
-| m3_wx_6_change@CGBBC | fail | fail | xfail | Measured Mealybug PPU screenshot mismatch: 19819 RGB pixels against pinned CGBBC reference at LD B,B (revision 70e88fb90b59d) |
-| m3_wx_6_change@CGBDE | fail | fail | xfail | Measured Mealybug PPU screenshot mismatch: 19819 RGB pixels against pinned CGBDE reference at LD B,B (revision 70e88fb90b59d) |
-| m3_wx_6_change@DMG | pass | fail | regression | expected pass, observed failure |
+| m2_win_en_toggle@CGBBC | pass | pass | pass |  |
+| m2_win_en_toggle@CGBDE | pass | pass | pass |  |
+| m2_win_en_toggle@DMG | pass | pass | pass |  |
+| m3_bgp_change@CGBBC | pass | pass | pass |  |
+| m3_bgp_change@CGBDE | pass | pass | pass |  |
+| m3_bgp_change@DMG | pass | pass | pass |  |
+| m3_lcdc_win_en_change_multiple@CGBBC | pass | pass | pass |  |
+| m3_lcdc_win_en_change_multiple@CGBDE | pass | pass | pass |  |
+| m3_lcdc_win_en_change_multiple@DMG | pass | pass | pass |  |
+| m3_scx_low_3_bits@CGBBC | pass | pass | pass |  |
+| m3_scx_low_3_bits@CGBDE | pass | pass | pass |  |
+| m3_scx_low_3_bits@DMG | pass | pass | pass |  |
+| m3_window_timing@CGBBC | pass | pass | pass |  |
+| m3_window_timing@CGBDE | pass | pass | pass |  |
+| m3_window_timing@DMG | pass | pass | pass |  |
+| m3_wx_6_change@DMG | pass | pass | pass |  |
 
 ### mooneye
 
 #### acceptance
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| add_sp_e_timing | pass | fail | regression | expected pass, observed failure |
-| boot_div-S | pass | fail | regression | expected pass, observed failure |
-| boot_div-dmg0 | pass | fail | regression | expected pass, observed failure |
-| boot_div-dmgABCmgb | pass | fail | regression | expected pass, observed failure |
-| boot_div2-S | pass | fail | regression | expected pass, observed failure |
-| boot_hwio-S | pass | fail | regression | expected pass, observed failure |
-| boot_hwio-dmg0 | pass | fail | regression | expected pass, observed failure |
-| boot_hwio-dmgABCmgb | pass | fail | regression | expected pass, observed failure |
-| boot_regs-dmg0 | pass | fail | regression | expected pass, observed failure |
-| boot_regs-dmgABC | pass | fail | regression | expected pass, observed failure |
-| boot_regs-mgb | pass | fail | regression | expected pass, observed failure |
-| boot_regs-sgb | pass | fail | regression | expected pass, observed failure |
-| boot_regs-sgb2 | pass | fail | regression | expected pass, observed failure |
-| call_cc_timing | pass | fail | regression | expected pass, observed failure |
-| call_cc_timing2 | pass | fail | regression | expected pass, observed failure |
-| call_timing | pass | fail | regression | expected pass, observed failure |
-| call_timing2 | pass | fail | regression | expected pass, observed failure |
-| di_timing-GS | pass | fail | regression | expected pass, observed failure |
-| div_timing | pass | fail | regression | expected pass, observed failure |
-| ei_sequence | pass | fail | regression | expected pass, observed failure |
-| ei_timing | pass | fail | regression | expected pass, observed failure |
-| halt_ime0_ei | pass | fail | regression | expected pass, observed failure |
-| halt_ime0_nointr_timing | pass | fail | regression | expected pass, observed failure |
-| halt_ime1_timing | pass | fail | regression | expected pass, observed failure |
-| halt_ime1_timing2-GS | pass | fail | regression | expected pass, observed failure |
-| if_ie_registers | pass | fail | regression | expected pass, observed failure |
-| intr_timing | pass | fail | regression | expected pass, observed failure |
-| jp_cc_timing | pass | fail | regression | expected pass, observed failure |
-| jp_timing | pass | fail | regression | expected pass, observed failure |
-| ld_hl_sp_e_timing | pass | fail | regression | expected pass, observed failure |
-| oam_dma_restart | pass | fail | regression | expected pass, observed failure |
-| oam_dma_start | pass | fail | regression | expected pass, observed failure |
-| oam_dma_timing | pass | fail | regression | expected pass, observed failure |
-| pop_timing | pass | fail | regression | expected pass, observed failure |
-| push_timing | pass | fail | regression | expected pass, observed failure |
-| rapid_di_ei | pass | fail | regression | expected pass, observed failure |
-| ret_cc_timing | pass | fail | regression | expected pass, observed failure |
-| ret_timing | pass | fail | regression | expected pass, observed failure |
-| reti_intr_timing | pass | fail | regression | expected pass, observed failure |
-| reti_timing | pass | fail | regression | expected pass, observed failure |
-| rst_timing | pass | fail | regression | expected pass, observed failure |
+| add_sp_e_timing | pass | pass | pass |  |
+| boot_div-S | pass | pass | pass |  |
+| boot_div-dmg0 | pass | pass | pass |  |
+| boot_div-dmgABCmgb | pass | pass | pass |  |
+| boot_div2-S | pass | pass | pass |  |
+| boot_hwio-S | pass | pass | pass |  |
+| boot_hwio-dmg0 | pass | pass | pass |  |
+| boot_hwio-dmgABCmgb | pass | pass | pass |  |
+| boot_regs-dmg0 | pass | pass | pass |  |
+| boot_regs-dmgABC | pass | pass | pass |  |
+| boot_regs-mgb | pass | pass | pass |  |
+| boot_regs-sgb | pass | pass | pass |  |
+| boot_regs-sgb2 | pass | pass | pass |  |
+| call_cc_timing | pass | pass | pass |  |
+| call_cc_timing2 | pass | pass | pass |  |
+| call_timing | pass | pass | pass |  |
+| call_timing2 | pass | pass | pass |  |
+| di_timing-GS | pass | pass | pass |  |
+| div_timing | pass | pass | pass |  |
+| ei_sequence | pass | pass | pass |  |
+| ei_timing | pass | pass | pass |  |
+| halt_ime0_ei | pass | pass | pass |  |
+| halt_ime0_nointr_timing | pass | pass | pass |  |
+| halt_ime1_timing | pass | pass | pass |  |
+| halt_ime1_timing2-GS | pass | pass | pass |  |
+| if_ie_registers | pass | pass | pass |  |
+| intr_timing | pass | pass | pass |  |
+| jp_cc_timing | pass | pass | pass |  |
+| jp_timing | pass | pass | pass |  |
+| ld_hl_sp_e_timing | pass | pass | pass |  |
+| oam_dma_restart | pass | pass | pass |  |
+| oam_dma_start | pass | pass | pass |  |
+| oam_dma_timing | pass | pass | pass |  |
+| pop_timing | pass | pass | pass |  |
+| push_timing | pass | pass | pass |  |
+| rapid_di_ei | pass | pass | pass |  |
+| ret_cc_timing | pass | pass | pass |  |
+| ret_timing | pass | pass | pass |  |
+| reti_intr_timing | pass | pass | pass |  |
+| reti_timing | pass | pass | pass |  |
+| rst_timing | pass | pass | pass |  |
 
 #### bits
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| mem_oam | pass | fail | regression | expected pass, observed failure |
-| reg_f | pass | fail | regression | expected pass, observed failure |
-| unused_hwio-C | pass | fail | regression | expected pass, observed failure |
-| unused_hwio-GS | pass | fail | regression | expected pass, observed failure |
+| mem_oam | pass | pass | pass |  |
+| reg_f | pass | pass | pass |  |
+| unused_hwio-C | pass | pass | pass |  |
+| unused_hwio-GS | pass | pass | pass |  |
 
 #### instr
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| daa | pass | fail | regression | expected pass, observed failure |
+| daa | pass | pass | pass |  |
 
 #### interrupts
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| ie_push | pass | fail | regression | expected pass, observed failure |
+| ie_push | pass | pass | pass |  |
 
 #### madness
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| mgb_oam_dma_halt_sprites | pass | fail | regression | expected pass, observed failure |
+| mgb_oam_dma_halt_sprites | pass | pass | pass |  |
 
 #### manual-only
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| sprite_priority (CGB) | pass | fail | regression | expected pass, observed failure |
-| sprite_priority (DMG) | pass | fail | regression | expected pass, observed failure |
+| sprite_priority (CGB) | pass | pass | pass |  |
+| sprite_priority (DMG) | pass | pass | pass |  |
 
 #### mbc1
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| bits_bank1 | pass | fail | regression | expected pass, observed failure |
-| bits_bank2 | pass | fail | regression | expected pass, observed failure |
-| bits_mode | pass | fail | regression | expected pass, observed failure |
-| bits_ramg | pass | fail | regression | expected pass, observed failure |
-| multicart_rom_8Mb | pass | fail | regression | expected pass, observed failure |
-| ram_256kb | pass | fail | regression | expected pass, observed failure |
-| ram_64kb | pass | fail | regression | expected pass, observed failure |
-| rom_16Mb | pass | fail | regression | expected pass, observed failure |
-| rom_1Mb | pass | fail | regression | expected pass, observed failure |
-| rom_2Mb | pass | fail | regression | expected pass, observed failure |
-| rom_4Mb | pass | fail | regression | expected pass, observed failure |
-| rom_512kb | pass | fail | regression | expected pass, observed failure |
-| rom_8Mb | pass | fail | regression | expected pass, observed failure |
+| bits_bank1 | pass | pass | pass |  |
+| bits_bank2 | pass | pass | pass |  |
+| bits_mode | pass | pass | pass |  |
+| bits_ramg | pass | pass | pass |  |
+| multicart_rom_8Mb | pass | pass | pass |  |
+| ram_256kb | pass | pass | pass |  |
+| ram_64kb | pass | pass | pass |  |
+| rom_16Mb | pass | pass | pass |  |
+| rom_1Mb | pass | pass | pass |  |
+| rom_2Mb | pass | pass | pass |  |
+| rom_4Mb | pass | pass | pass |  |
+| rom_512kb | pass | pass | pass |  |
+| rom_8Mb | pass | pass | pass |  |
 
 #### mbc2
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| bits_ramg | pass | fail | regression | expected pass, observed failure |
-| bits_romb | pass | fail | regression | expected pass, observed failure |
-| bits_unused | pass | fail | regression | expected pass, observed failure |
-| ram | pass | fail | regression | expected pass, observed failure |
-| rom_1Mb | pass | fail | regression | expected pass, observed failure |
-| rom_2Mb | pass | fail | regression | expected pass, observed failure |
-| rom_512kb | pass | fail | regression | expected pass, observed failure |
+| bits_ramg | pass | pass | pass |  |
+| bits_romb | pass | pass | pass |  |
+| bits_unused | pass | pass | pass |  |
+| ram | pass | pass | pass |  |
+| rom_1Mb | pass | pass | pass |  |
+| rom_2Mb | pass | pass | pass |  |
+| rom_512kb | pass | pass | pass |  |
 
 #### mbc5
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| rom_16Mb | pass | fail | regression | expected pass, observed failure |
-| rom_1Mb | pass | fail | regression | expected pass, observed failure |
-| rom_2Mb | pass | fail | regression | expected pass, observed failure |
-| rom_32Mb | pass | fail | regression | expected pass, observed failure |
-| rom_4Mb | pass | fail | regression | expected pass, observed failure |
-| rom_512kb | pass | fail | regression | expected pass, observed failure |
-| rom_64Mb | pass | fail | regression | expected pass, observed failure |
-| rom_8Mb | pass | fail | regression | expected pass, observed failure |
+| rom_16Mb | pass | pass | pass |  |
+| rom_1Mb | pass | pass | pass |  |
+| rom_2Mb | pass | pass | pass |  |
+| rom_32Mb | pass | pass | pass |  |
+| rom_4Mb | pass | pass | pass |  |
+| rom_512kb | pass | pass | pass |  |
+| rom_64Mb | pass | pass | pass |  |
+| rom_8Mb | pass | pass | pass |  |
 
 #### misc
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| boot_div-A | pass | fail | regression | expected pass, observed failure |
-| boot_div-cgb0 | pass | fail | regression | expected pass, observed failure |
-| boot_div-cgbABCDE | pass | fail | regression | expected pass, observed failure |
-| boot_hwio-C | pass | fail | regression | expected pass, observed failure |
-| boot_regs-A | pass | fail | regression | expected pass, observed failure |
-| boot_regs-cgb | pass | fail | regression | expected pass, observed failure |
+| boot_div-A | pass | pass | pass |  |
+| boot_div-cgb0 | pass | pass | pass |  |
+| boot_div-cgbABCDE | pass | pass | pass |  |
+| boot_hwio-C | pass | pass | pass |  |
+| boot_regs-A | pass | pass | pass |  |
+| boot_regs-cgb | pass | pass | pass |  |
 
 #### oam_dma
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| basic | pass | fail | regression | expected pass, observed failure |
-| reg_read | pass | fail | regression | expected pass, observed failure |
-| sources-GS | pass | fail | regression | expected pass, observed failure |
+| basic | pass | pass | pass |  |
+| reg_read | pass | pass | pass |  |
+| sources-GS | pass | pass | pass |  |
 
 #### ppu
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| hblank_ly_scx_timing-GS | pass | fail | regression | expected pass, observed failure |
-| intr_1_2_timing-GS | pass | fail | regression | expected pass, observed failure |
-| intr_2_0_timing | pass | fail | regression | expected pass, observed failure |
-| intr_2_mode0_timing | pass | fail | regression | expected pass, observed failure |
-| intr_2_mode0_timing_sprites | pass | fail | regression | expected pass, observed failure |
-| intr_2_mode3_timing | pass | fail | regression | expected pass, observed failure |
-| intr_2_oam_ok_timing | pass | fail | regression | expected pass, observed failure |
-| lcdon_timing-GS | pass | fail | regression | expected pass, observed failure |
-| lcdon_write_timing-GS | pass | fail | regression | expected pass, observed failure |
-| stat_irq_blocking | pass | fail | regression | expected pass, observed failure |
-| stat_lyc_onoff | pass | fail | regression | expected pass, observed failure |
-| vblank_stat_intr-C | pass | fail | regression | expected pass, observed failure |
-| vblank_stat_intr-GS | pass | fail | regression | expected pass, observed failure |
+| hblank_ly_scx_timing-GS | pass | pass | pass |  |
+| intr_1_2_timing-GS | pass | pass | pass |  |
+| intr_2_0_timing | pass | pass | pass |  |
+| intr_2_mode0_timing | pass | pass | pass |  |
+| intr_2_mode0_timing_sprites | pass | pass | pass |  |
+| intr_2_mode3_timing | pass | pass | pass |  |
+| intr_2_oam_ok_timing | pass | pass | pass |  |
+| lcdon_timing-GS | pass | pass | pass |  |
+| lcdon_write_timing-GS | pass | pass | pass |  |
+| stat_irq_blocking | pass | pass | pass |  |
+| stat_lyc_onoff | pass | pass | pass |  |
+| vblank_stat_intr-C | pass | pass | pass |  |
+| vblank_stat_intr-GS | pass | pass | pass |  |
 
 #### serial
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| boot_sclk_align-dmgABCmgb | pass | fail | regression | expected pass, observed failure |
+| boot_sclk_align-dmgABCmgb | pass | pass | pass |  |
 
 #### timer
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| div_write | pass | fail | regression | expected pass, observed failure |
-| rapid_toggle | pass | fail | regression | expected pass, observed failure |
-| tim00 | pass | fail | regression | expected pass, observed failure |
-| tim00_div_trigger | pass | fail | regression | expected pass, observed failure |
-| tim01 | pass | fail | regression | expected pass, observed failure |
-| tim01_div_trigger | pass | fail | regression | expected pass, observed failure |
-| tim10 | pass | fail | regression | expected pass, observed failure |
-| tim10_div_trigger | pass | fail | regression | expected pass, observed failure |
-| tim11 | pass | fail | regression | expected pass, observed failure |
-| tim11_div_trigger | pass | fail | regression | expected pass, observed failure |
-| tima_reload | pass | fail | regression | expected pass, observed failure |
-| tima_write_reloading | pass | fail | regression | expected pass, observed failure |
-| tma_write_reloading | pass | fail | regression | expected pass, observed failure |
+| div_write | pass | pass | pass |  |
+| rapid_toggle | pass | pass | pass |  |
+| tim00 | pass | pass | pass |  |
+| tim00_div_trigger | pass | pass | pass |  |
+| tim01 | pass | pass | pass |  |
+| tim01_div_trigger | pass | pass | pass |  |
+| tim10 | pass | pass | pass |  |
+| tim10_div_trigger | pass | pass | pass |  |
+| tim11 | pass | pass | pass |  |
+| tim11_div_trigger | pass | pass | pass |  |
+| tima_reload | pass | pass | pass |  |
+| tima_write_reloading | pass | pass | pass |  |
+| tma_write_reloading | pass | pass | pass |  |
 
 ### samesuite
 
 #### apu/channel_1
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| channel_1_align | pass | fail | regression | expected pass, observed failure |
-| channel_1_align_cpu | pass | fail | regression | expected pass, observed failure |
-| channel_1_delay | pass | fail | regression | expected pass, observed failure |
-| channel_1_duty | pass | fail | regression | expected pass, observed failure |
-| channel_1_duty_delay | pass | fail | regression | expected pass, observed failure |
-| channel_1_extra_length_clocking-cgb0B@CGB0 | pass | fail | regression | expected pass, observed failure |
-| channel_1_extra_length_clocking-cgb0B@CGBBC | pass | fail | regression | expected pass, observed failure |
-| channel_1_freq_change | pass | fail | regression | expected pass, observed failure |
-| channel_1_freq_change_timing-A | pass | fail | regression | expected pass, observed failure |
-| channel_1_freq_change_timing-cgb0BC@CGB0 | pass | fail | regression | expected pass, observed failure |
-| channel_1_freq_change_timing-cgb0BC@CGBBC | pass | fail | regression | expected pass, observed failure |
-| channel_1_freq_change_timing-cgbDE | pass | fail | regression | expected pass, observed failure |
-| channel_1_nrx2_glitch | pass | fail | regression | expected pass, observed failure |
-| channel_1_nrx2_speed_change | pass | fail | regression | expected pass, observed failure |
-| channel_1_restart | pass | fail | regression | expected pass, observed failure |
-| channel_1_restart_nrx2_glitch | pass | fail | regression | expected pass, observed failure |
-| channel_1_stop_div | pass | fail | regression | expected pass, observed failure |
-| channel_1_stop_restart | pass | fail | regression | expected pass, observed failure |
-| channel_1_sweep | pass | fail | regression | expected pass, observed failure |
-| channel_1_sweep_restart | pass | fail | regression | expected pass, observed failure |
-| channel_1_sweep_restart_2 | pass | fail | regression | expected pass, observed failure |
-| channel_1_volume | pass | fail | regression | expected pass, observed failure |
-| channel_1_volume_div | pass | fail | regression | expected pass, observed failure |
+| channel_1_align | pass | pass | pass |  |
+| channel_1_align_cpu | pass | pass | pass |  |
+| channel_1_delay | pass | pass | pass |  |
+| channel_1_duty | pass | pass | pass |  |
+| channel_1_duty_delay | pass | pass | pass |  |
+| channel_1_extra_length_clocking-cgb0B@CGB0 | pass | pass | pass |  |
+| channel_1_extra_length_clocking-cgb0B@CGBBC | pass | pass | pass |  |
+| channel_1_freq_change | pass | pass | pass |  |
+| channel_1_freq_change_timing-A | pass | pass | pass |  |
+| channel_1_freq_change_timing-cgb0BC@CGB0 | pass | pass | pass |  |
+| channel_1_freq_change_timing-cgb0BC@CGBBC | pass | pass | pass |  |
+| channel_1_freq_change_timing-cgbDE | pass | pass | pass |  |
+| channel_1_nrx2_glitch | pass | pass | pass |  |
+| channel_1_nrx2_speed_change | pass | pass | pass |  |
+| channel_1_restart | pass | pass | pass |  |
+| channel_1_restart_nrx2_glitch | pass | pass | pass |  |
+| channel_1_stop_div | pass | pass | pass |  |
+| channel_1_stop_restart | pass | pass | pass |  |
+| channel_1_sweep | pass | pass | pass |  |
+| channel_1_sweep_restart | pass | pass | pass |  |
+| channel_1_sweep_restart_2 | pass | pass | pass |  |
+| channel_1_volume | pass | pass | pass |  |
+| channel_1_volume_div | pass | pass | pass |  |
 
 #### apu/channel_2
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| channel_2_align | pass | fail | regression | expected pass, observed failure |
-| channel_2_align_cpu | pass | fail | regression | expected pass, observed failure |
-| channel_2_delay | pass | fail | regression | expected pass, observed failure |
-| channel_2_duty | pass | fail | regression | expected pass, observed failure |
-| channel_2_duty_delay | pass | fail | regression | expected pass, observed failure |
-| channel_2_extra_length_clocking-cgb0B@CGB0 | pass | fail | regression | expected pass, observed failure |
-| channel_2_extra_length_clocking-cgb0B@CGBBC | pass | fail | regression | expected pass, observed failure |
-| channel_2_freq_change | pass | fail | regression | expected pass, observed failure |
-| channel_2_nrx2_glitch | pass | fail | regression | expected pass, observed failure |
-| channel_2_nrx2_speed_change | pass | fail | regression | expected pass, observed failure |
-| channel_2_restart | pass | fail | regression | expected pass, observed failure |
-| channel_2_restart_nrx2_glitch | pass | fail | regression | expected pass, observed failure |
-| channel_2_stop_div | pass | fail | regression | expected pass, observed failure |
-| channel_2_stop_restart | pass | fail | regression | expected pass, observed failure |
-| channel_2_volume | pass | fail | regression | expected pass, observed failure |
-| channel_2_volume_div | pass | fail | regression | expected pass, observed failure |
+| channel_2_align | pass | pass | pass |  |
+| channel_2_align_cpu | pass | pass | pass |  |
+| channel_2_delay | pass | pass | pass |  |
+| channel_2_duty | pass | pass | pass |  |
+| channel_2_duty_delay | pass | pass | pass |  |
+| channel_2_extra_length_clocking-cgb0B@CGB0 | pass | pass | pass |  |
+| channel_2_extra_length_clocking-cgb0B@CGBBC | pass | pass | pass |  |
+| channel_2_freq_change | pass | pass | pass |  |
+| channel_2_nrx2_glitch | pass | pass | pass |  |
+| channel_2_nrx2_speed_change | pass | pass | pass |  |
+| channel_2_restart | pass | pass | pass |  |
+| channel_2_restart_nrx2_glitch | pass | pass | pass |  |
+| channel_2_stop_div | pass | pass | pass |  |
+| channel_2_stop_restart | pass | pass | pass |  |
+| channel_2_volume | pass | pass | pass |  |
+| channel_2_volume_div | pass | pass | pass |  |
 
 #### apu/channel_3
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| channel_3_and_glitch | pass | fail | regression | expected pass, observed failure |
-| channel_3_delay | pass | fail | regression | expected pass, observed failure |
-| channel_3_extra_length_clocking-cgb0 | pass | fail | regression | expected pass, observed failure |
-| channel_3_extra_length_clocking-cgbB | pass | fail | regression | expected pass, observed failure |
-| channel_3_first_sample | pass | fail | regression | expected pass, observed failure |
-| channel_3_freq_change_delay | pass | fail | regression | expected pass, observed failure |
-| channel_3_restart_delay | pass | fail | regression | expected pass, observed failure |
-| channel_3_restart_during_delay | pass | fail | regression | expected pass, observed failure |
-| channel_3_restart_stop_delay | pass | fail | regression | expected pass, observed failure |
-| channel_3_shift_delay | pass | fail | regression | expected pass, observed failure |
-| channel_3_shift_skip_delay | pass | fail | regression | expected pass, observed failure |
-| channel_3_stop_delay | pass | fail | regression | expected pass, observed failure |
-| channel_3_stop_div | pass | fail | regression | expected pass, observed failure |
-| channel_3_wave_ram_dac_on_rw | pass | fail | regression | expected pass, observed failure |
-| channel_3_wave_ram_locked_write | pass | fail | regression | expected pass, observed failure |
-| channel_3_wave_ram_sync | pass | fail | regression | expected pass, observed failure |
+| channel_3_and_glitch | pass | pass | pass |  |
+| channel_3_delay | pass | pass | pass |  |
+| channel_3_extra_length_clocking-cgb0 | pass | pass | pass |  |
+| channel_3_extra_length_clocking-cgbB | pass | pass | pass |  |
+| channel_3_first_sample | pass | pass | pass |  |
+| channel_3_freq_change_delay | pass | pass | pass |  |
+| channel_3_restart_delay | pass | pass | pass |  |
+| channel_3_restart_during_delay | pass | pass | pass |  |
+| channel_3_restart_stop_delay | pass | pass | pass |  |
+| channel_3_shift_delay | pass | pass | pass |  |
+| channel_3_shift_skip_delay | pass | pass | pass |  |
+| channel_3_stop_delay | pass | pass | pass |  |
+| channel_3_stop_div | pass | pass | pass |  |
+| channel_3_wave_ram_dac_on_rw | pass | pass | pass |  |
+| channel_3_wave_ram_locked_write | pass | pass | pass |  |
+| channel_3_wave_ram_sync | pass | pass | pass |  |
 
 #### apu/channel_4
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| channel_4_align | pass | fail | regression | expected pass, observed failure |
+| channel_4_align | pass | pass | pass |  |
 | channel_4_delay | pass | pass | pass |  |
 | channel_4_equivalent_frequencies | pass | pass | pass |  |
 | channel_4_extra_length_clocking-cgb0B@CGB0 | pass | pass | pass |  |
@@ -561,42 +559,42 @@ is compared against a reference image from a known good emulator.
 #### dma
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| gbc_dma_cont | pass | fail | regression | expected pass, observed failure |
-| gdma_addr_mask | pass | fail | regression | expected pass, observed failure |
-| hdma_lcd_off | pass | fail | regression | expected pass, observed failure |
-| hdma_mode0 | pass | fail | regression | expected pass, observed failure |
+| gbc_dma_cont | pass | pass | pass |  |
+| gdma_addr_mask | pass | pass | pass |  |
+| hdma_lcd_off | pass | pass | pass |  |
+| hdma_mode0 | pass | pass | pass |  |
 
 #### interrupt
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| ei_delay_halt | pass | fail | regression | expected pass, observed failure |
+| ei_delay_halt | pass | pass | pass |  |
 
 #### ppu
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| blocking_bgpi_increase | pass | fail | regression | expected pass, observed failure |
+| blocking_bgpi_increase | pass | pass | pass |  |
 
 #### sgb
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| command_mlt_req | pass | fail | regression | expected pass, observed failure |
-| command_mlt_req_1_incrementing | pass | fail | regression | expected pass, observed failure |
+| command_mlt_req | pass | pass | pass |  |
+| command_mlt_req_1_incrementing | pass | pass | pass |  |
 
 ### scribbltests
 
 #### scribbltests
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| lycscx | pass | fail | regression | expected pass, observed failure |
-| lycscy | pass | fail | regression | expected pass, observed failure |
-| palettely | pass | fail | regression | expected pass, observed failure |
-| scxly | pass | fail | regression | expected pass, observed failure |
-| statcount-auto | pass | fail | regression | expected pass, observed failure |
+| lycscx | pass | pass | pass |  |
+| lycscy | pass | pass | pass |  |
+| palettely | pass | pass | pass |  |
+| scxly | pass | pass | pass |  |
+| statcount-auto | pass | pass | pass |  |
 
 ### strikethrough
 
 #### strikethrough
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| strikethrough (CGB) | pass | fail | regression | expected pass, observed failure |
-| strikethrough (DMG) | pass | fail | regression | expected pass, observed failure |
+| strikethrough (CGB) | pass | pass | pass |  |
+| strikethrough (DMG) | pass | pass | pass |  |
