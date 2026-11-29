@@ -34,8 +34,10 @@ func ageModelsForName(name string) []types.Model {
 	case strings.HasSuffix(name, "cgbE"),
 		strings.HasSuffix(name, "ncmE"):
 		return []types.Model{types.CGBDE}
-	case strings.HasSuffix(name, "dmgC"):
+	case name == "oam-write-dmgC":
 		return []types.Model{types.DMGC}
+	case strings.HasSuffix(name, "dmgC"):
+		return []types.Model{types.DMGABC}
 	default:
 		return []types.Model{types.DMGABC}
 	}
