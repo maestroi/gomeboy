@@ -115,4 +115,4 @@
 ## Next action
 
 1. OAM DELAY=2 (*) if a model compatible with mooneye lcdon_write_timing appears
-2. Practical ceiling: **326/327** until AGE (*) LCD-off-history is solved
+2. Practical ceiling: **326/327** — OAM at 450/480 matches AGE published formula; remaining 30 are AGE (*) TODO (LCD-off history). Full is_oam_writable + odd-align experiments do not close them.
