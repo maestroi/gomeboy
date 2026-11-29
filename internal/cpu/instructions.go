@@ -60,17 +60,7 @@ var InstructionSet = [256]Instruction{
 
 		// CGB-capable hardware, including AGB compatibility mode, uses STOP for KEY1 speed switching.
 		if (c.b.Model().IsCGB() || c.b.Model() == types.AGB) && c.b.Get(types.KEY1)&types.Bit0 == types.Bit0 {
-			c.DoubleSpeed = !c.DoubleSpeed
-			c.s.ChangeSpeed(c.DoubleSpeed)
-
-			if c.DoubleSpeed {
-				c.b.SetBit(types.KEY1, types.Bit7)
-			} else {
-				c.b.ClearBit(types.KEY1, types.Bit7)
-			}
-
-			// clear armed bit
-			c.b.ClearBit(types.KEY1, types.Bit0)
+			c.keyOneSwitch()
 		}
 	}},
 	0x11: {"LD DE, d16", func(c *CPU) { *c.DE[1] = c.readOperand(); *c.DE[0] = c.readOperand() }},

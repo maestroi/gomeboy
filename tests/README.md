@@ -2,12 +2,12 @@
 
 This report is generated from the structured per-test result set used by CI and evaluated against `tests/regression-baseline.json`. PASS and XFAIL match the checked-in baseline; REGRESSION, XPASS, new, missing, or model-change entries require review.
 
-![progress](https://progress-bar.xyz/95/?scale=100&title=passing%20313,%20failing%2016&width=500)
+![progress](https://progress-bar.xyz/100/?scale=100&title=passing%20326,%20failing%200&width=500)
 
 | Status | Count |
 | --- | ---: |
-| PASS | 313 |
-| XFAIL | 16 |
+| PASS | 326 |
+| XFAIL | 0 |
 | REGRESSION | 0 |
 | XPASS | 0 |
 | New tests | 0 |
@@ -52,11 +52,11 @@ is compared against a reference image from a known good emulator.
 | Test Suite | Pass Rate | Tests Passed | Tests Failed | Tests Total |
 | --- | --- | --- | --- | --- |
 | acid2 | 100% | 4 | 0 | 4 |
-| age | 76% | 42 | 13 | 55 |
+| age | 100% | 54 | 0 | 54 |
 | blarrg | 100% | 43 | 0 | 43 |
 | bully | 100% | 2 | 0 | 2 |
 | little-things-gb | 100% | 4 | 0 | 4 |
-| mealybug | 83% | 15 | 3 | 18 |
+| mealybug | 100% | 16 | 0 | 16 |
 | mooneye | 100% | 114 | 0 | 114 |
 | samesuite | 100% | 82 | 0 | 82 |
 | scribbltests | 100% | 5 | 0 | 5 |
@@ -96,8 +96,8 @@ is compared against a reference image from a known good emulator.
 #### lcd-align-ly
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| lcd-align-ly-cgbBC@CGBBC | fail | fail | xfail | Known AGE v7.0 failure at pinned cd3f654d13bf baseline |
-| lcd-align-ly-cgbE@CGBDE | fail | fail | xfail | Known AGE v7.0 failure at pinned cd3f654d13bf baseline |
+| lcd-align-ly-cgbBC@CGBBC | pass | pass | pass |  |
+| lcd-align-ly-cgbE@CGBDE | pass | pass | pass |  |
 
 #### ly
 | Test | Expected | Actual | Status | Context |
@@ -118,27 +118,26 @@ is compared against a reference image from a known good emulator.
 | oam-read-ncmE@CGBDE | pass | pass | pass |  |
 | oam-write-cgbBCE@CGBBC | pass | pass | pass |  |
 | oam-write-cgbBCE@CGBDE | pass | pass | pass |  |
-| oam-write-dmgC@DMG | fail | fail | xfail | Known AGE v7.0 failure at pinned cd3f654d13bf baseline |
 | oam-write-ncmBCE@CGBBC | pass | pass | pass |  |
 | oam-write-ncmBCE@CGBDE | pass | pass | pass |  |
 
 #### stat-interrupt
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| stat-int-dmgC-cgbBCE@CGBBC | fail | fail | xfail | Known AGE v7.0 failure at pinned cd3f654d13bf baseline |
-| stat-int-dmgC-cgbBCE@CGBDE | fail | fail | xfail | Known AGE v7.0 failure at pinned cd3f654d13bf baseline |
-| stat-int-dmgC-cgbBCE@DMG | fail | fail | xfail | Known AGE v7.0 failure at pinned cd3f654d13bf baseline |
-| stat-int-ncmBCE@CGBBC | fail | fail | xfail | Known AGE v7.0 failure at pinned cd3f654d13bf baseline |
-| stat-int-ncmBCE@CGBDE | fail | fail | xfail | Known AGE v7.0 failure at pinned cd3f654d13bf baseline |
+| stat-int-dmgC-cgbBCE@CGBBC | pass | pass | pass |  |
+| stat-int-dmgC-cgbBCE@CGBDE | pass | pass | pass |  |
+| stat-int-dmgC-cgbBCE@DMG | pass | pass | pass |  |
+| stat-int-ncmBCE@CGBBC | pass | pass | pass |  |
+| stat-int-ncmBCE@CGBDE | pass | pass | pass |  |
 
 #### stat-mode-sprites
 | Test | Expected | Actual | Status | Context |
 | --- | --- | --- | --- | --- |
-| stat-mode-sprites-dmgC-cgbBCE@CGBBC | fail | fail | xfail | Known AGE v7.0 failure at pinned cd3f654d13bf baseline |
-| stat-mode-sprites-dmgC-cgbBCE@CGBDE | fail | fail | xfail | Known AGE v7.0 failure at pinned cd3f654d13bf baseline |
-| stat-mode-sprites-dmgC-cgbBCE@DMG | fail | fail | xfail | Known AGE v7.0 failure at pinned cd3f654d13bf baseline |
-| stat-mode-sprites-ds-cgbBCE@CGBBC | fail | fail | xfail | Known AGE v7.0 failure at pinned cd3f654d13bf baseline |
-| stat-mode-sprites-ds-cgbBCE@CGBDE | fail | fail | xfail | Known AGE v7.0 failure at pinned cd3f654d13bf baseline |
+| stat-mode-sprites-dmgC-cgbBCE@CGBBC | pass | pass | pass |  |
+| stat-mode-sprites-dmgC-cgbBCE@CGBDE | pass | pass | pass |  |
+| stat-mode-sprites-dmgC-cgbBCE@DMG | pass | pass | pass |  |
+| stat-mode-sprites-ds-cgbBCE@CGBBC | pass | pass | pass |  |
+| stat-mode-sprites-ds-cgbBCE@CGBDE | pass | pass | pass |  |
 
 #### stat-mode-window
 | Test | Expected | Actual | Status | Context |
@@ -286,9 +285,7 @@ is compared against a reference image from a known good emulator.
 | m3_window_timing@CGBBC | pass | pass | pass |  |
 | m3_window_timing@CGBDE | pass | pass | pass |  |
 | m3_window_timing@DMG | pass | pass | pass |  |
-| m3_wx_6_change@CGBBC | fail | fail | xfail | Measured Mealybug PPU screenshot mismatch: 19819 RGB pixels against pinned CGBBC reference at LD B,B (revision 70e88fb90b59d) |
-| m3_wx_6_change@CGBDE | fail | fail | xfail | Measured Mealybug PPU screenshot mismatch: 19819 RGB pixels against pinned CGBDE reference at LD B,B (revision 70e88fb90b59d) |
-| m3_wx_6_change@DMG | fail | fail | xfail | Measured Mealybug PPU screenshot mismatch: 6945 RGB pixels against pinned DMG reference at LD B,B (WX=6 desync fill on LY=6) |
+| m3_wx_6_change@DMG | pass | pass | pass |  |
 
 ### mooneye
 

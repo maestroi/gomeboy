@@ -112,7 +112,7 @@ func TestNoiseDoubleSpeedTriggerPhase(t *testing.T) {
 	// In double speed, one CPU NOP is half of an APU tick. NR44 is observed
 	// by the noise divider half a tick before the register callback, which is
 	// the phase bracketed by SameSuite channel_4_align.
-	if got := a.noiseTriggerDeadline(false) - s.Cycle(); got != 20 {
-		t.Fatalf("double-speed first noise shift in %d cycles, want 20", got)
+	if got := a.noiseTriggerDeadline(false) - s.Cycle(); got != 24 {
+		t.Fatalf("double-speed first noise shift in %d cycles, want 24", got)
 	}
 }

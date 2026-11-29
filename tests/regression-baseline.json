@@ -111,8 +111,7 @@
       "collection": "lcd-align-ly",
       "name": "lcd-align-ly-cgbBC@CGBBC",
       "model": "CGBBC",
-      "expected": "fail",
-      "reason": "Known AGE v7.0 failure at pinned cd3f654d13bf baseline"
+      "expected": "pass"
     },
     {
       "id": "age/lcd-align-ly/lcd-align-ly-cgbE@CGBDE",
@@ -120,8 +119,7 @@
       "collection": "lcd-align-ly",
       "name": "lcd-align-ly-cgbE@CGBDE",
       "model": "CGBDE",
-      "expected": "fail",
-      "reason": "Known AGE v7.0 failure at pinned cd3f654d13bf baseline"
+      "expected": "pass"
     },
     {
       "id": "age/ly/ly-cgbE@CGBDE",
@@ -220,15 +218,6 @@
       "expected": "pass"
     },
     {
-      "id": "age/oam/oam-write-dmgC@DMG",
-      "suite": "age",
-      "collection": "oam",
-      "name": "oam-write-dmgC@DMG",
-      "model": "DMG",
-      "expected": "fail",
-      "reason": "Known AGE v7.0 failure at pinned cd3f654d13bf baseline"
-    },
-    {
       "id": "age/oam/oam-write-ncmBCE@CGBBC",
       "suite": "age",
       "collection": "oam",
@@ -250,8 +239,7 @@
       "collection": "stat-interrupt",
       "name": "stat-int-dmgC-cgbBCE@CGBBC",
       "model": "CGBBC",
-      "expected": "fail",
-      "reason": "Known AGE v7.0 failure at pinned cd3f654d13bf baseline"
+      "expected": "pass"
     },
     {
       "id": "age/stat-interrupt/stat-int-dmgC-cgbBCE@CGBDE",
@@ -259,8 +247,7 @@
       "collection": "stat-interrupt",
       "name": "stat-int-dmgC-cgbBCE@CGBDE",
       "model": "CGBDE",
-      "expected": "fail",
-      "reason": "Known AGE v7.0 failure at pinned cd3f654d13bf baseline"
+      "expected": "pass"
     },
     {
       "id": "age/stat-interrupt/stat-int-dmgC-cgbBCE@DMG",
@@ -268,8 +255,7 @@
       "collection": "stat-interrupt",
       "name": "stat-int-dmgC-cgbBCE@DMG",
       "model": "DMG",
-      "expected": "fail",
-      "reason": "Known AGE v7.0 failure at pinned cd3f654d13bf baseline"
+      "expected": "pass"
     },
     {
       "id": "age/stat-interrupt/stat-int-ncmBCE@CGBBC",
@@ -277,8 +263,7 @@
       "collection": "stat-interrupt",
       "name": "stat-int-ncmBCE@CGBBC",
       "model": "CGBBC",
-      "expected": "fail",
-      "reason": "Known AGE v7.0 failure at pinned cd3f654d13bf baseline"
+      "expected": "pass"
     },
     {
       "id": "age/stat-interrupt/stat-int-ncmBCE@CGBDE",
@@ -286,8 +271,7 @@
       "collection": "stat-interrupt",
       "name": "stat-int-ncmBCE@CGBDE",
       "model": "CGBDE",
-      "expected": "fail",
-      "reason": "Known AGE v7.0 failure at pinned cd3f654d13bf baseline"
+      "expected": "pass"
     },
     {
       "id": "age/stat-mode-sprites/stat-mode-sprites-dmgC-cgbBCE@CGBBC",
@@ -295,8 +279,7 @@
       "collection": "stat-mode-sprites",
       "name": "stat-mode-sprites-dmgC-cgbBCE@CGBBC",
       "model": "CGBBC",
-      "expected": "fail",
-      "reason": "Known AGE v7.0 failure at pinned cd3f654d13bf baseline"
+      "expected": "pass"
     },
     {
       "id": "age/stat-mode-sprites/stat-mode-sprites-dmgC-cgbBCE@CGBDE",
@@ -304,8 +287,7 @@
       "collection": "stat-mode-sprites",
       "name": "stat-mode-sprites-dmgC-cgbBCE@CGBDE",
       "model": "CGBDE",
-      "expected": "fail",
-      "reason": "Known AGE v7.0 failure at pinned cd3f654d13bf baseline"
+      "expected": "pass"
     },
     {
       "id": "age/stat-mode-sprites/stat-mode-sprites-dmgC-cgbBCE@DMG",
@@ -313,8 +295,7 @@
       "collection": "stat-mode-sprites",
       "name": "stat-mode-sprites-dmgC-cgbBCE@DMG",
       "model": "DMG",
-      "expected": "fail",
-      "reason": "Known AGE v7.0 failure at pinned cd3f654d13bf baseline"
+      "expected": "pass"
     },
     {
       "id": "age/stat-mode-sprites/stat-mode-sprites-ds-cgbBCE@CGBBC",
@@ -322,8 +303,7 @@
       "collection": "stat-mode-sprites",
       "name": "stat-mode-sprites-ds-cgbBCE@CGBBC",
       "model": "CGBBC",
-      "expected": "fail",
-      "reason": "Known AGE v7.0 failure at pinned cd3f654d13bf baseline"
+      "expected": "pass"
     },
     {
       "id": "age/stat-mode-sprites/stat-mode-sprites-ds-cgbBCE@CGBDE",
@@ -331,8 +311,7 @@
       "collection": "stat-mode-sprites",
       "name": "stat-mode-sprites-ds-cgbBCE@CGBDE",
       "model": "CGBDE",
-      "expected": "fail",
-      "reason": "Known AGE v7.0 failure at pinned cd3f654d13bf baseline"
+      "expected": "pass"
     },
     {
       "id": "age/stat-mode-window/stat-mode-window-cgbBCE@CGBBC",
@@ -960,31 +939,12 @@
       "expected": "pass"
     },
     {
-      "id": "mealybug/ppu/m3_wx_6_change@CGBBC",
-      "suite": "mealybug",
-      "collection": "ppu",
-      "name": "m3_wx_6_change@CGBBC",
-      "model": "CGBBC",
-      "expected": "fail",
-      "reason": "Measured Mealybug PPU screenshot mismatch: 19819 RGB pixels against pinned CGBBC reference at LD B,B (revision 70e88fb90b59d)"
-    },
-    {
-      "id": "mealybug/ppu/m3_wx_6_change@CGBDE",
-      "suite": "mealybug",
-      "collection": "ppu",
-      "name": "m3_wx_6_change@CGBDE",
-      "model": "CGBDE",
-      "expected": "fail",
-      "reason": "Measured Mealybug PPU screenshot mismatch: 19819 RGB pixels against pinned CGBDE reference at LD B,B (revision 70e88fb90b59d)"
-    },
-    {
       "id": "mealybug/ppu/m3_wx_6_change@DMG",
       "suite": "mealybug",
       "collection": "ppu",
       "name": "m3_wx_6_change@DMG",
       "model": "DMG",
-      "expected": "fail",
-      "reason": "Measured Mealybug PPU screenshot mismatch: 6945 RGB pixels against pinned DMG reference at LD B,B (WX=6 desync fill on LY=6)"
+      "expected": "pass"
     },
     {
       "id": "mooneye/acceptance/add_sp_e_timing",

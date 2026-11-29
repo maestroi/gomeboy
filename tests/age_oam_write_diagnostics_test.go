@@ -159,7 +159,7 @@ func runAgeOAMWriteDiagnostics(t *testing.T) {
 	for _,tc:=range []struct{rom string;model types.Model;rows int;dmg bool}{
 		{"oam-write-cgbBCE.gb",types.CGBBC,16,false},
 		{"oam-write-cgbBCE.gb",types.CGBDE,16,false},
-		{"oam-write-dmgC.gb",types.DMGABC,8,true},
+		{"oam-write-dmgC.gb",types.DMGC,8,true},
 		{"oam-write-ncmBCE.gb",types.CGBBC,8,false},
 		{"oam-write-ncmBCE.gb",types.CGBDE,8,false},
 	}{

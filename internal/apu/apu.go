@@ -1168,13 +1168,9 @@ func (a *APU) noiseTriggerDeadline(restarting bool) uint64 {
 		deadline = edge + period + extra
 	}
 
-	// In double speed the CPU write callback occurs one half APU tick after
-	// the hardware data phase that feeds the noise divider. SameSuite's
-	// channel_4_align brackets this by one NOP; preserve that bus/APU phase
-	// relationship instead of delaying the whole divider by a full tick.
-	if a.s.DoubleSpeed() {
-		deadline -= 4
-	}
+	// Double-speed CPU NOP is one half APU tick. channel_4_align wants
+	// the first PCM34 rise one NOP later than a full-tick delay would
+	// produce; do not pull the divider earlier here.
 	return deadline
 }
 

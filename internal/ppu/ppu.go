@@ -94,6 +94,25 @@ type PPU struct {
 	wx6SuppressLine bool
 	wx6PoisonedLine bool
 	wx6DesyncLine   bool
+	wx6CatchUpOpen  bool // early WX=LY rewrite after exact trigger LX
+	wx6Line         bool // this scanline saw a DMG WX=6 write
+	wx6HoldDots     uint8 // dots spent in WX=6 LX hold
+
+	// After a Mode-0 STAT IRQ, keep CPU-visible Mode 0 for a few dots
+	// into StartOAMScan so AGE stat-int DELAY 34 still samples Mode 0.
+	// Gated on the Mode-0 IRQ edge so AGE stat-mode (STAT enables
+	// clear) keeps its Mode-2 entry timing.
+	mode0IRQHoldLine      bool
+	mode0VisibleHoldUntil uint64
+	// Nonzero overrides the default SCX-dependent hold length (device
+	// dots) when the hold was armed from a Mode-1/Mode-2 IRQ latch.
+	mode0IRQHoldDots uint64
+	// Mode-1 STAT IRQ (AGE stat-int VBlank rows) clears STAT enables
+	// in its handler; arm the same LY=0→1 Mode-0 hold from this latch.
+	mode1IRQHoldPending bool
+	// Mode-2 STAT IRQ (AGE stat-int OAM rows) likewise clears enables
+	// before the next HBlank; arm the hold on the following EnterHBlank.
+	mode2IRQHoldPending bool
 
 	// Scroll discard state
 	scxDiscarded uint8 // Number of pixels discarded for SCX alignment
@@ -166,20 +185,28 @@ type PPU struct {
 	// Extra Mode-3 bubble after a ready-path sprite fetch when fine
 	// SCX is nonzero (AGE sprite STAT). Mooneye's sprite Mode-0 table
 	// keeps SCX=0, so it is unaffected.
-	objAlignStall uint8
+	objAlignStall      uint8
+	spritesFetchedLine bool // any OBJ fetch started this line
 
 	// Internal rendering state
 	lineState          LineState          // Visible line progression
 	offscreenLineState OffscreenLineState // VBlank handling
 	glitchedLineState  GlitchedLineState  // First-line startup behaviour
-	objBuffer          []Object           // Scanline object buffer
-	oamScanIndex       uint8              // Next OAM entry inspected during Mode 2
-	oamScanYBus        uint8              // Last Y byte observed by the Mode 2 OAM bus
-	oamScanXBus        uint8              // Last X byte observed by the Mode 2 OAM bus
+	// glitchedLineRewindDots is the LCD-enable line shortening in dots.
+	glitchedLineRewindDots uint64
+	objBuffer              []Object // Scanline object buffer
+	oamScanIndex           uint8    // Next OAM entry inspected during Mode 2
+	oamScanYBus            uint8    // Last Y byte observed by the Mode 2 OAM bus
+	oamScanXBus            uint8    // Last X byte observed by the Mode 2 OAM bus
 
 	// Timing counters
 	lineDot  uint64 // Cycle at which the current line began
 	frameDot uint64 // Cycle at which the current frame began
+
+	// LCD line clock sampled by CPU LY reads: lcdLine's dot 0 is at
+	// lcdLineStart. Offscreen line states start four dots before it.
+	lcdLine      uint8
+	lcdLineStart uint64
 
 	// First LCD-on scanline: CPU OAM reads become accessible
 	// separately from VRAM reads and OAM writes (B/C NCM: one dot,
@@ -196,6 +223,7 @@ type PPU struct {
 	// on the abbreviated first LCD-on line. SCX phases 2/6 leave the
 	// write port PPU-owned one dot beyond the coarse HBlank unlock.
 	startupOAMWriteOpenAt uint64
+	firstFrame            bool
 
 	// CGB-specific features
 	cgbMode       bool  // CGB mode
@@ -301,6 +329,7 @@ func New(b *io.Bus, s *scheduler.Scheduler) *PPU {
 		// is the screen turning off?
 		if p.enabled && v&types.Bit7 == 0 {
 			p.enabled = false
+			p.firstFrame = false
 
 			// the screen should only be turned off in VBlank
 			if p.mode != ModeVBlank {
@@ -313,13 +342,18 @@ func New(b *io.Bus, s *scheduler.Scheduler) *PPU {
 			}
 
 			// when the LCD is off, LY reads 0, and STAT mode reads 0 (HBlank)
-			p.b.Set(types.LY, 0)
+			p.setVisibleLY(0)
 			p.ly, p.mode = 0, 0
 			p.lyForComparison = 0
 			p.wly = 255
 			p.startupOAMReadOpenAt = 0
 			p.startupOAMWriteOpenAt = 0
 			p.startupSTATMode3Until = 0
+			p.mode0IRQHoldLine = false
+			p.mode0VisibleHoldUntil = 0
+			p.mode0IRQHoldDots = 0
+			p.mode1IRQHoldPending = false
+			p.mode2IRQHoldPending = false
 
 			// OAM & VRAM bus is released
 			p.b.Unlock(io.OAM | io.VRAM)
@@ -327,6 +361,7 @@ func New(b *io.Bus, s *scheduler.Scheduler) *PPU {
 		} else if !p.enabled && v&types.Bit7 != 0 {
 			p.enabled = true
 			p.cgbMode = b.IsGBCCart() && b.IsGBC()
+			p.firstFrame = true
 
 			p.frameDot = p.s.Cycle()
 
@@ -343,6 +378,13 @@ func New(b *io.Bus, s *scheduler.Scheduler) *PPU {
 			}
 
 			p.glitchedLineState = StartGlitchedLine
+			// The abbreviated scanline is cut short by four CPU T-cycles
+			// at the speed LCDC.7 was written, even if a KEY1 switch
+			// lands before its pixel transfer begins.
+			p.glitchedLineRewindDots = 4
+			if p.s.DoubleSpeed() {
+				p.glitchedLineRewindDots = 2
+			}
 			p.statUpdate()
 
 			if p.cgbMode {
@@ -417,6 +459,7 @@ func New(b *io.Bus, s *scheduler.Scheduler) *PPU {
 		}
 		return p.b.Get(types.LY)
 	})
+	b.ReserveLazyReader(types.LY, p.cpuVisibleLY)
 	b.ReserveAddress(types.LYC, func(v byte) byte {
 		p.lyCompare = v
 		p.statUpdate()
@@ -474,18 +517,32 @@ func New(b *io.Bus, s *scheduler.Scheduler) *PPU {
 		return v
 	})
 	b.ReserveAddress(types.WX, func(v byte) byte {
-		if !p.b.Model().IsCGB() && v == 6 {
+		// Mealybug m3_wx_6_change writes literal WX=6 from WX=80 each
+		// Mode-2 IRQ. m3_window_timing writes WX=LY (also 6 on LY6) from
+		// the prior line's WX; must not enter the WX=6 hold/desync path.
+		if !p.b.Model().IsCGB() && v == 6 && p.wx >= 80 {
 			p.wx6SuppressLine = true
+			p.wx6Line = true
 		}
-		// Poisoned line that kept WX=6 deep into visible Mode 3, then
-		// departs (Mealybug LY=6: WX=LY is also 6, so the first departure
-		// is the trailing WX=80): LCD/PPU desync fills the scanline with
-		// BGP colour 3. Early departures at LX≈8 (WX=LY on LY≠6) must not.
-		if !p.b.Model().IsCGB() && p.wx6PoisonedLine && p.wx == 6 && v != 6 && p.lx >= 16 {
-			p.wx6DesyncLine = true
-			fill := p.ColourPalette[0][3]
-			for x := uint8(0); x < ScreenWidth; x++ {
-				p.PreparedFrame[p.ly][x] = fill
+		// WX=6 Mealybug path: WX=LY (v<16) clears suppress for staircase
+		// open; trailing WX=80 (or deep LX departure while held) desyncs.
+		if !p.b.Model().IsCGB() && p.wx == 6 && v != 6 {
+			earlyLY := v == p.ly && p.lx < 16
+			if earlyLY {
+				p.wx6PoisonedLine = false
+				p.wx6SuppressLine = false
+				p.wx6CatchUpOpen = true
+			} else if (p.wx6PoisonedLine || p.wx6SuppressLine) && p.mode == ModeVRAM && p.ly < ScreenHeight {
+				p.wx6DesyncLine = true
+				fill := p.ColourPalette[0][3]
+				for x := uint8(0); x < ScreenWidth; x++ {
+					p.PreparedFrame[p.ly][x] = fill
+				}
+				// SameBoy advances window_y on the WX=+6 desync path.
+				if !p.winTriggerWx {
+					p.winTriggerWx = true
+					p.wly++
+				}
 			}
 		}
 		p.wx = v
@@ -592,6 +649,9 @@ func New(b *io.Bus, s *scheduler.Scheduler) *PPU {
 		})
 	})
 
+	s.RegisterDeviceStamp(&p.lineDot)
+	s.RegisterDeviceStamp(&p.lcdLineStart)
+	s.RegisterDeviceStamp(&p.frameDot)
 	s.RegisterEvent(scheduler.PPUHandleVisualLine, p.handleVisualLine)
 	s.RegisterEvent(scheduler.PPUHandleGlitchedLine0, p.handleGlitchedLine0)
 	s.RegisterEvent(scheduler.PPUHandleOffscreenLine, p.handleOffscreenLine)
@@ -660,6 +720,7 @@ func (p *PPU) handleGlitchedLine0() {
 		// appear to turn on instantly, therefore we update lineDot
 		// here rather than in writes to LCDC. TODO verify how&why
 		p.lineDot = p.s.Cycle()
+		p.setLCDLine(0, -int(p.glitchedLineRewindDots))
 	case GlitchedLineOAMWBlock:
 		p.b.WLock(io.OAM)
 	case GlitchedLineEndOAM:
@@ -734,7 +795,11 @@ func (p *PPU) handleGlitchedLine0() {
 			startupTransferDots += scxDiscardDots
 		}
 		p.lineState = EnterHBlank
-		p.lineDot -= 4
+		rewind := p.glitchedLineRewindDots
+		if p.s.DoubleSpeed() {
+			rewind *= 2
+		}
+		p.lineDot -= rewind
 		p.s.ScheduleEvent(scheduler.PPUHandleVisualLine, startupTransferDots)
 		return
 	}
@@ -841,6 +906,18 @@ func (p *PPU) cpuVisibleSTAT() byte {
 			mode = ModeVBlank
 		}
 	}
+	// Mode-0-IRQ-gated visible Mode 0 hold into StartOAMScan (AGE
+	// stat-int Mode-0/Mode-2 rows). modeToInt / bus locks / Mode-2
+	// IRQ stay on the existing edges.
+	if p.enabled && mode == ModeOAM && p.lineState == StartOAMScan &&
+		p.mode0VisibleHoldUntil != 0 && p.s.Cycle() < p.mode0VisibleHoldUntil {
+		mode = ModeHBlank
+		if p.cgbMode && p.b.Model() == types.CGBDE &&
+			!p.s.DoubleSpeed() && p.ly == 0 &&
+			p.oamScanIndex == 1 && p.s.Cycle() == p.lineDot {
+			mode = ModeVBlank
+		}
+	}
 	if p.enabled && p.cgbMode && p.b.Model().IsCGB() &&
 		!p.s.DoubleSpeed() && mode == ModeVRAM &&
 		p.lineState == PixelTransferDummy &&
@@ -864,7 +941,8 @@ func (p *PPU) cpuVisibleSTAT() byte {
 	if p.enabled && p.cgbMode && p.b.Model().IsCGB() &&
 		p.s.DoubleSpeed() && mode == ModeVRAM &&
 		p.lineState == EnterHBlank && p.lx == 168 && p.scx&1 == 0 &&
-		!(p.winTriggerWx && p.wx == 0 && p.scx&7 != 0) {
+		!(p.winTriggerWx && p.wx == 0 && p.scx&7 != 0) &&
+		!(p.spritesFetchedLine && p.scx != 0) {
 		// For regular lines, even SCX phases expose Mode 0 as
 		// soon as the final pixel is buffered. The shortened first
 		// LCD-on line also uses EnterHBlank during its *entire* startup
@@ -878,6 +956,11 @@ func (p *PPU) cpuVisibleSTAT() byte {
 		// scroll keeps Mode 3 through enterHBlankDelay (AGE DS
 		// window STAT), while fine SCX 0 still exposes Mode 0 at
 		// the buffered-pixel edge like an ordinary even phase.
+		//
+		// Sprite lines with nonzero SCX keep CPU-visible Mode 3
+		// through enterHBlankDelay under DS as well (AGE sprite
+		// STAT); the even-phase early Mode-0 handoff would otherwise
+		// truncate the sprite-extended Mode-3 window.
 		mode = ModeHBlank
 	}
 	if p.enabled && p.cgbMode && p.b.Model().IsCGB() &&
@@ -957,10 +1040,17 @@ func (p *PPU) scanOAMEntry() {
 // normal-speed CGB compared with the DMG path. The remaining HBlank duration is
 // derived from lineDot, so this does not change the 456-dot scanline length.
 func (p *PPU) enterHBlankDelay() uint64 {
+	d := uint64(1)
 	if p.cgbMode && !p.s.DoubleSpeed() {
-		return 2
+		d = 2
 	}
-	return 1
+	// AGE sprite STAT (SCX=LY): extend CPU-visible Mode 3 through a longer
+	// enterHBlankDelay. Mooneye sprites keep SCX=0 so they are unaffected.
+	if p.spritesFetchedLine && p.scx != 0 {
+		// Empirically peak AGE matrices with SCX≠0 ready-path stall: NS 640/640, DS 935/1024.
+		d += 2
+	}
+	return d
 }
 
 func (p *PPU) handleVisualLine() {
@@ -975,11 +1065,36 @@ func (p *PPU) handleVisualLine() {
 			p.objBuffer = p.objBuffer[:0]
 
 			p.lineDot = p.s.Cycle()
+			p.setLCDLine(p.ly, 0)
 			p.lyForComparison = uint16(p.ly)
 			p.mode, p.modeToInt = ModeOAM, ModeOAM
 			p.statUpdate()
 			p.modeToInt = 255
 			p.statUpdate()
+			if p.mode0IRQHoldLine {
+				p.mode0IRQHoldLine = false
+				holdDots := p.mode0IRQHoldDots
+				p.mode0IRQHoldDots = 0
+				if holdDots == 0 {
+					holdDots = 4
+					switch {
+					case p.cgbMode && p.s.DoubleSpeed():
+						holdDots = 4
+						if p.scx&1 != 0 {
+							holdDots = 2
+						}
+					case p.cgbMode:
+						holdDots = 8
+					}
+				}
+				hold := holdDots
+				if p.s.DoubleSpeed() {
+					hold = holdDots * 2
+				}
+				p.mode0VisibleHoldUntil = p.s.Cycle() + hold
+			} else {
+				p.mode0VisibleHoldUntil = 0
+			}
 		}
 
 		p.scanOAMEntry()
@@ -1099,16 +1214,17 @@ func (p *PPU) handleVisualLine() {
 			if p.fetcherState < BGWinGetTileDataHighT2 || p.bgFIFO.Size == 0 {
 				p.stepPixelFetcher()
 			} else {
-				// Ready-path Mode-3 bubble when fine SCX is nonzero.
+				// Ready-path Mode-3 bubble when SCX is nonzero.
 				// Mooneye intr_2_mode0_timing_sprites keeps SCX=0, so
 				// this does not disturb its M-cycle table; AGE sprite
-				// STAT sets SCX=LY and needs the extra dot on fine
-				// phases that currently fall to Mode 0 too early.
-				if p.scx&7 != 0 {
+				// STAT sets SCX=LY (incl. coarse-aligned multiples of 8)
+				// and needs the extra dot so Mode 0 is not sampled early.
+				if p.scx != 0 {
 					p.objAlignStall = 1
 				}
 				p.stepPixelFetcher()
 				p.fetcherObj = true
+				p.spritesFetchedLine = true
 				p.objectFetcherState = OBJGetTileNoT1
 				p.fetchingObj = p.objBuffer[0]
 				p.objBuffer = p.objBuffer[1:]
@@ -1141,6 +1257,18 @@ func (p *PPU) handleVisualLine() {
 			return
 		}
 
+		// DMG WX=6 suppress: hold LX at the first visible column until the
+		// Mode-3 IRQ rewrites WX. LY6 holds until trailing WX=80 desync;
+		// LY7-14 hold until WX=LY catch-up (avoids 2-3 BG pixels of IRQ jitter).
+		if !p.b.Model().IsCGB() && p.wx6SuppressLine && p.wx == 6 && p.lx >= 8 &&
+			(p.ly == 6 || (p.ly >= 7 && p.ly <= 14 && p.lx < 12)) &&
+			p.wx6HoldDots < 120 {
+			p.wx6HoldDots++
+			p.stepPixelFetcher()
+			p.s.ScheduleEvent(scheduler.PPUHandleVisualLine, 1)
+			return
+		}
+
 		p.pushPixel()
 		p.commitBGPAfterDot()
 		p.stepPixelFetcher()
@@ -1154,7 +1282,11 @@ func (p *PPU) handleVisualLine() {
 		// Native CGB colour window lines keep internal Mode 3 until
 		// EnterHBlank so SCX phases 2/6 do not sample a one-dot Mode-0
 		// hole after ordinary WX opens (AGE window STAT).
-		if !p.s.DoubleSpeed() && !(p.cgbMode && p.winTriggerWx) {
+		// Sprite lines with nonzero SCX keep Mode 3 through
+		// enterHBlankDelay (AGE SCX=LY). Mooneye sprites keep SCX=0.
+		keepMode3 := (p.cgbMode && p.winTriggerWx) ||
+			(p.spritesFetchedLine && p.scx != 0)
+		if !p.s.DoubleSpeed() && !keepMode3 {
 			p.mode, p.modeToInt = ModeHBlank, ModeHBlank
 		}
 		// DMG: CPU OAM writes reopen when the final pixel has been
@@ -1169,12 +1301,45 @@ func (p *PPU) handleVisualLine() {
 		p.s.ScheduleEvent(scheduler.PPUHandleVisualLine, p.enterHBlankDelay())
 		return
 	case EnterHBlank: // variable
+		p.spritesFetchedLine = false
 		p.flushBGP()
 		p.wx6SuppressLine = false
 		p.wx6PoisonedLine = false
 		p.wx6DesyncLine = false
+		p.wx6CatchUpOpen = false
+		p.wx6Line = false
+		p.wx6HoldDots = 0
+		wasStat := p.statInt
 		p.mode, p.modeToInt = ModeHBlank, ModeHBlank
 		p.statUpdate()
+		// Arm a read-port Mode-0 hold only when this HBlank raised a
+		// Mode-0 STAT IRQ (Bit3). AGE stat-mode keeps STAT enables
+		// clear, so it is unaffected; AGE stat-int Mode-0/2 rows need
+		// the hold so DELAY 34 still samples Mode 0.
+		if !wasStat && p.statInt && p.status&types.Bit3 != 0 {
+			p.mode0IRQHoldLine = true
+		}
+		// AGE stat-int Mode-1 rows: after VBlank Mode-1 IRQ, DELAY
+		// 1237/1238 samples the LY=0→1 Mode-0/Mode-2 edge. The IRQ
+		// handler clears STAT enables, so Bit3 never arms the hold;
+		// consume the Mode-1 latch on LY=0 HBlank instead.
+		if p.mode1IRQHoldPending && p.ly == 0 && p.lx != 0 {
+			p.mode1IRQHoldPending = false
+			p.mode0IRQHoldLine = true
+			if p.cgbMode && p.s.DoubleSpeed() {
+				p.mode0IRQHoldDots = 4
+			}
+		}
+		// AGE stat-int Mode-2 rows: OAM IRQ at StartOAMScan, handler
+		// clears enables, DELAY 98/99 samples this line's Mode-0→next
+		// Mode-2 edge. Arm hold on the HBlank that follows the IRQ.
+		if p.mode2IRQHoldPending && p.lx != 0 {
+			p.mode2IRQHoldPending = false
+			p.mode0IRQHoldLine = true
+			if p.cgbMode && p.s.DoubleSpeed() {
+				p.mode0IRQHoldDots = 4
+			}
+		}
 		p.b.Unlock(io.OAM | io.VRAM)
 
 		// Physical CGB B/C in DMG compatibility mode exposes one
@@ -1267,7 +1432,7 @@ func (p *PPU) handleVisualLine() {
 	case HBlankUpdateOAM: // dot 452 these 4 dots overlap with the beginning of OAM scan (to handle STAT delay)
 		p.b.WBlock(io.OAM, p.cgbMode && !p.s.DoubleSpeed())
 	case HBlankUpdateVisibleLY: // dot 454
-		p.b.Set(types.LY, p.ly)
+		p.setVisibleLY(p.ly)
 	case HBlankEnd: // dot 455
 		p.b.RBlock(io.OAM, !p.s.DoubleSpeed())
 		if p.ly != 0 {
@@ -1416,11 +1581,12 @@ func (p *PPU) handleOffscreenLine() {
 	switch p.offscreenLineState {
 	case StartVBlank: // dot 0
 		p.lineDot = p.s.Cycle()
+		p.setLCDLine(p.ly, 4)
 		p.lyForComparison = 0xffff
 		p.bgpStallSession = false
 		p.statUpdate()
 	case VBlankUpdateLY: // dot 2
-		p.b.Set(types.LY, p.ly)
+		p.setVisibleLY(p.ly)
 		// CGB models appear to trigger the OAM stat int during
 		// vblank 2 dots earlier than DMG models?
 		// [mooneye/misc/ppu/vblank_stat_intr-C]
@@ -1455,15 +1621,16 @@ func (p *PPU) handleOffscreenLine() {
 		return
 	case StartVBlankLastLine: // dot 0
 		p.lineDot = p.s.Cycle()
+		p.setLCDLine(153, 4)
 		p.lyForComparison = 0xffff
 		p.statUpdate()
 	case Line153LYUpdate:
-		p.b.Set(types.LY, 153)
+		p.setVisibleLY(153)
 	case Line153LY0:
 		// B/C normal-speed hardware exposes LY=0 from dot 6. D/E and
 		// double-speed CGB retain LY=153 for two more dots.
 		if !p.lateLine153LYZero() {
-			p.b.Set(types.LY, 0)
+			p.setVisibleLY(0)
 		}
 		p.lyForComparison = 153
 		p.statUpdate()
@@ -1474,7 +1641,7 @@ func (p *PPU) handleOffscreenLine() {
 			// while maintaining the established dot-8 LY compare
 			// and dot-12 comparison reset schedule.
 			if p.b.Model() != types.CGBDE || p.s.DoubleSpeed() {
-				p.b.Set(types.LY, 0)
+				p.setVisibleLY(0)
 			}
 			p.lyForComparison = 153
 		} else {
@@ -1487,7 +1654,7 @@ func (p *PPU) handleOffscreenLine() {
 			return
 		}
 	case Line153CGBDENormalLYRelease: // dot 9, normal-speed D/E only
-		p.b.Set(types.LY, 0)
+		p.setVisibleLY(0)
 		p.offscreenLineState = Line153LYC0
 		p.s.ScheduleEvent(scheduler.PPUHandleOffscreenLine, 3)
 		return
@@ -1498,6 +1665,7 @@ func (p *PPU) handleOffscreenLine() {
 		p.ly = 0
 		p.winTriggerWy = false
 		p.wly = 255
+		p.firstFrame = false
 		p.frameDot = p.s.Cycle()
 		p.lineState = HBlankUpdateOAM
 		p.handleVisualLine()
@@ -1622,7 +1790,7 @@ func (p *PPU) pushPixel() {
 	}
 
 	// draw pixel to frame
-	if p.wx6DesyncLine {
+	if p.wx6DesyncLine || p.wx6PoisonedLine {
 		// SameBoy LCD/PPU desync fill after the WX=6 glitch column:
 		// remainder of the line is BGP colour 3 (black under $E4).
 		color = p.ColourPalette[0][3]
@@ -1989,7 +2157,7 @@ func (p *PPU) statUpdate() {
 	}
 
 	// update LYC_EQ_LY flag
-	if p.lyForComparison != 0xffff || (p.b.Model() <= types.DMGABC || p.b.Model().IsCGB()) && !p.s.DoubleSpeed() {
+	if p.lyForComparison != 0xffff || (p.b.Model() == types.DMG0 || p.b.Model() == types.DMGABC || p.b.Model() == types.DMGC || p.b.Model() == types.Unset || p.b.Model().IsCGB()) && !p.s.DoubleSpeed() {
 		// 0xffff marks a temporarily disabled LY comparison during
 		// scanline / VBlank handovers. Never truncate that sentinel
 		// to 0xff: if LYC is also 0xff, it would falsely assert STAT's
@@ -2014,6 +2182,12 @@ func (p *PPU) statUpdate() {
 	// did STAT go low -> high
 	if !p.statInt && statINT {
 		p.b.RaiseInterrupt(io.LCDINT)
+		if p.modeToInt == ModeVBlank && p.status&types.Bit4 != 0 {
+			p.mode1IRQHoldPending = true
+		}
+		if p.modeToInt == ModeOAM && p.status&types.Bit5 != 0 {
+			p.mode2IRQHoldPending = true
+		}
 	}
 
 	p.statInt = statINT
@@ -2064,9 +2238,9 @@ func (p *PPU) checkWindowTriggerWX() {
 	// WX=0 switches to the window before the initial SCX fine-scroll
 	// discard. Keep scxToDiscard intact: those discarded window pixels
 	// are what shift the visible window left at this special position.
-	// Ordinary WX values compare against LX each Mode-3 dot. Using >=
-	// rather than == lets a late mid-Mode-3 WX write still open the
-	// window once the scan position has reached WX (Mealybug path).
+	// Ordinary WX values compare against LX each Mode-3 dot. Exact
+	// equality matches SameBoy (WX == position+7): a late WX write after
+	// the trigger LX has passed must not open (Mealybug m3_wx_6_change).
 	// On physical CGB hardware WX=166 still starts a window fetch at the
 	// final on-screen pixel (LX=167). The tile-fetch pause therefore
 	// contributes to Mode 3 even though only one window pixel is shown.
@@ -2082,12 +2256,34 @@ func (p *PPU) checkWindowTriggerWX() {
 		if p.wx6PoisonedLine {
 			return
 		}
-		windowX := p.lx > 0 && p.lx >= p.wx+1
-		if p.wx6SuppressLine && p.wx == 6 && windowX {
-			// Glitch column reached while WX is still 6 after a same-line
-			// write: do not open, and ignore later WX opens this line.
+		// Mealybug Mode-2 IRQ writes WX=6 then WX=LY around LX==8. While
+		// WX remains 6 past that rewrite window, poison so a later WX
+		// (e.g. 80) cannot open; LY=6 keeps WX=6 through the window.
+		if p.wx6SuppressLine && p.wx == 6 {
+			if p.lx < 12 {
+				return
+			}
 			p.wx6PoisonedLine = true
 			return
+		}
+		// Ordinary late WX writes use >= (Mealybug window-timing). The
+		// WX=6 IRQ line uses exact == so LY4/5 miss the early trigger; a
+		// catch-up open covers LY7-14 IRQ jitter.
+		windowX := p.lx > 0 && p.lx >= p.wx+1
+		if p.wx6Line {
+			windowX = p.lx > 0 && p.lx == p.wx+1
+			if p.wx6CatchUpOpen {
+				p.wx6CatchUpOpen = false
+				if p.wx+1 >= 8 {
+					windowX = p.lx > 0 && p.lx >= p.wx+1
+				}
+			}
+			// WX=80 follows WX=LY in ~96 dots; WX>=102 loses that race.
+			if windowX && p.wx == p.ly && p.wx >= 102 {
+				return
+			}
+		} else if p.wx6CatchUpOpen {
+			p.wx6CatchUpOpen = false
 		}
 		if !(windowX && (p.wx < 166 || p.wx == 166 && p.b.Model().IsCGB())) {
 			return

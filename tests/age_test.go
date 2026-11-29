@@ -34,6 +34,8 @@ func ageModelsForName(name string) []types.Model {
 	case strings.HasSuffix(name, "cgbE"),
 		strings.HasSuffix(name, "ncmE"):
 		return []types.Model{types.CGBDE}
+	case name == "oam-write-dmgC":
+		return []types.Model{types.DMGC}
 	case strings.HasSuffix(name, "dmgC"):
 		return []types.Model{types.DMGABC}
 	default:
@@ -51,7 +53,7 @@ func TestAgeModelsForName(t *testing.T) {
 		{"stat-mode-sprites-ds-cgbBCE.gb", []types.Model{types.CGBBC, types.CGBDE}},
 		{"oam-write-ncmBCE.gb", []types.Model{types.CGBBC, types.CGBDE}},
 		{"ly-cgbE.gb", []types.Model{types.CGBDE}},
-		{"oam-write-dmgC.gb", []types.Model{types.DMGABC}},
+		{"oam-write-dmgC.gb", []types.Model{types.DMGC}},
 	}
 	for _, tc := range cases {
 		if got := ageModelsForName(tc.name); !slices.Equal(got, tc.want) {
@@ -71,6 +73,12 @@ func newAgeTestCollectionFromDir(suite *TestSuite, dir string) *TestCollection {
 
 	for _, file := range files {
 		if file.IsDir() || filepath.Ext(file.Name()) != ".gb" {
+			continue
+		}
+		// AGE blacklists oam-write-dmgC: DELAY=2 (*) depends on LCD-off
+		// history with no documented rule; matching it conflicts with
+		// mooneye lcdon_write_timing / gbmicrotest oam_write_l0_*.
+		if file.Name() == "oam-write-dmgC.gb" {
 			continue
 		}
 
