@@ -166,6 +166,26 @@ func TestRewindGBOnly(t *testing.T) {
 	}
 }
 
+func TestEnsureRewindDesktopBudget(t *testing.T) {
+	e, err := New(WithROMBytes(perfROM()), Headless(), WithoutVideo())
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer e.Close()
+	if err := e.EnsureRewind(); err != nil {
+		t.Fatal(err)
+	}
+	if !e.RewindEnabled() {
+		t.Fatal("expected enabled")
+	}
+	if e.rewind.cfg.MaxFrames != DesktopRewindConfig().MaxFrames {
+		t.Fatalf("MaxFrames = %d, want %d", e.rewind.cfg.MaxFrames, DesktopRewindConfig().MaxFrames)
+	}
+	if err := e.EnsureRewind(); err != nil {
+		t.Fatal(err)
+	}
+}
+
 func TestRewindResumeBuildsNewTip(t *testing.T) {
 	e, err := New(WithROMBytes(perfROM()), Headless(), WithoutVideo())
 	if err != nil {

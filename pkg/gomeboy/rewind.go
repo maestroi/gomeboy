@@ -165,6 +165,27 @@ func (h *rewindHistory) truncateAfter(target uint64) {
 	h.count = keep
 }
 
+// DesktopRewindConfig returns a ~5 second history budget at 60 fps for the
+// GLFW hold-to-rewind control.
+func DesktopRewindConfig() RewindConfig {
+	return RewindConfig{MaxFrames: 300}
+}
+
+// EnsureRewind enables rewind with DesktopRewindConfig when it is not already
+// active. It implements emulator.RewindController for desktop frontends.
+func (e *Emulator) EnsureRewind() error {
+	if e.RewindEnabled() {
+		return nil
+	}
+	return e.EnableRewind(DesktopRewindConfig())
+}
+
+// FrameRGB returns the current framebuffer RGB bytes (zero-copy). Callers
+// that retain the slice across another step must copy it.
+func (e *Emulator) FrameRGB() []byte {
+	return e.Frame().RGB
+}
+
 // EnableRewind turns on bounded per-frame checkpoint history for this
 // emulator. Rewind is opt-in and currently supported for GB/GBC cores only.
 // Calling EnableRewind again replaces the previous history.
