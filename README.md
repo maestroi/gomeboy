@@ -417,8 +417,11 @@ GomeBoy now has three state mechanisms for different jobs:
 | Mechanism | Best for | Characteristics |
 | --- | --- | --- |
 | `CheckpointInto` / `RestoreCheckpoint` | Search and rollback | Fastest, opaque, process-local |
+| `EnableRewind` / `RewindToFrame` | Bounded gameplay rewind | Opt-in per-frame checkpoint ring (GB/GBC); off by default |
 | `SaveState` / `LoadState` | Raw serialized state | Full emulator state, same-ROM responsibility is on caller |
 | `SaveStateChecked` / `LoadStateChecked` | Durable checkpoints / bug reports | Adds format version, ROM SHA-256, model, frame/cycle, build metadata, and payload checksum |
+
+`EnableRewind(RewindConfig{MaxFrames: 60})` keeps a process-local history while stepping. `RewindFrames` / `RewindToFrame` restore within that window and discard newer history; Reset/ROM load/external restores clear it. Printer output, live link peers, and host-persisted saves are not reversed. GBA rewind is not enabled yet.
 
 Checked states can be inspected without restoring:
 
