@@ -243,7 +243,7 @@ func New(opts ...Option) (*Emulator, error) {
 		var err error
 		bootROM, err = utils.LoadFile(cfg.bootROM)
 		if err != nil {
-			return nil, err
+			return nil, fmt.Errorf("load boot ROM %s: %w", cfg.bootROM, err)
 		}
 	}
 

@@ -3,6 +3,7 @@ module github.com/maestroi/gomeboy
 go 1.27.0
 
 require (
+	github.com/BurntSushi/toml v1.6.0
 	github.com/blackjack/webcam v0.6.2
 	github.com/bodgit/sevenzip v1.6.5
 	github.com/go-gl/gl v0.0.0-20260331235117-4566fea9a276
