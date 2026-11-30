@@ -33,6 +33,7 @@ func run(args []string) error {
 	launch.Register(fs)
 	launch.RegisterSaves(fs)
 	launch.RegisterDriver(fs, "auto")
+	configPath := fs.String("config", "", "optional path to config.toml (default: $XDG_CONFIG_HOME/gomeboy/config.toml when present)")
 
 	opts, err := launch.Parse(fs, args)
 	if err != nil {
@@ -40,6 +41,24 @@ func run(args []string) error {
 			return nil
 		}
 		return err
+	}
+
+	visited := launch.VisitedFlags(fs)
+	path, err := launch.ResolveConfigPath(*configPath)
+	if err != nil {
+		return err
+	}
+	if path != "" {
+		cfg, err := launch.LoadConfigFile(path)
+		if err != nil {
+			return err
+		}
+		if err := launch.ApplyFileConfig(opts, cfg, visited); err != nil {
+			return err
+		}
+		if err := launch.ApplyDisplayConfig(fs, cfg, visited); err != nil {
+			return err
+		}
 	}
 
 	logger, err := log.NewWithWriter(os.Stderr, opts.LogLevel)

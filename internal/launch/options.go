@@ -1,10 +1,12 @@
 // Package launch provides the shared, restart-time CLI options for the
-// gomeboy binaries (desktop, web, and agent).
+// gomeboy desktop binary (and historical web/agent profiles in tests).
 //
 // Options are registered on a flag.FlagSet and parsed into a validated
-// Options value. The binaries translate Options into core (internal/gameboy)
-// or public (pkg/gomeboy) options, run the emulator behind a run(args) error
-// boundary, and let main log the final error and exit non-zero.
+// Options value. An optional config.toml may fill values that were not set
+// on the CLI (see LoadConfigFile / ApplyFileConfig). Binaries translate
+// Options into core (internal/gameboy) or public (pkg/gomeboy) options, run
+// the emulator behind a run(args) error boundary, and let main log the
+// final error and exit non-zero.
 package launch
 
 import (

@@ -154,8 +154,8 @@ go run . -rom game.gb
 
 | Flag | Default | Description |
 | --- | --- | --- |
-| `-rom` | | Path to a `.gb` / `.gbc` ROM |
-| `-boot` | | Optional boot ROM (`.gbr`) |
+| `-rom` | | Path to a `.gb` / `.gbc` / `.gba` ROM |
+| `-boot` | | Optional boot ROM (`.gbr`) or 16 KiB GBA BIOS |
 | `-model` | `auto` | `auto`, `DMG0`, `DMG`, `CGB0`, `CGB`, `CGBBC`, `CGBDE`, `MGB`, `SGB`, `SGB2`, or `AGB` |
 | `-printer` | `false` | Attach the Game Boy Printer |
 | `-cheats` | | Explicit GameShark / Game Genie cheat file |
@@ -164,8 +164,10 @@ go run . -rom game.gb
 | `-log-level` | `info` | `debug`, `info`, or `error` |
 | `-pprof` | disabled | `host:port` for `net/http/pprof` |
 | `-driver` | `auto` | `auto` or `glfw` (the only installed driver) |
-| `-fullscreen` | `false` | Start in fullscreen |
-| `-scale` | `1` | Window scale factor |
+| `-config` | | Optional `config.toml` path (see below) |
+| `-glfw-fullscreen` | `false` | Start in fullscreen |
+| `-glfw-scale` | `4` | Window scale factor |
+| `-glfw-maintain-aspect-ratio` | `false` | Lock the window to the game aspect ratio |
 
 | Action | GLFW |
 | --- | --- |
@@ -177,6 +179,32 @@ go run . -rom game.gb
 Turbo speed mutes audio instead of pitching it up.
 
 Battery saves and quick-save states are named after the ROM and written to the working directory or `-save-dir`. If `<romname>.cheats` exists in the working directory it is loaded automatically; `-cheats` loads an explicit file.
+
+### Optional `config.toml`
+
+Desktop launch settings can live in a TOML file. Precedence is **CLI flags > config file > built-in defaults**. Explicit CLI zeros/`false` still win. `pkg/gomeboy` stays diskless; only the desktop binary loads config.
+
+Discovery:
+
+1. `-config /path/to/config.toml` (required if set; missing file is an error)
+2. else `$XDG_CONFIG_HOME/gomeboy/config.toml` when that file exists (`~/.config/gomeboy/config.toml` on most Linux setups)
+3. else no config file (behavior unchanged)
+
+Example:
+
+```toml
+model = "CGB"
+save_dir = "~/gb-saves"
+log_level = "info"
+printer = false
+
+[display]
+fullscreen = false
+scale = 4.0
+maintain_aspect_ratio = true
+```
+
+Unknown keys are rejected. All of these settings are restart-time; change the file and relaunch.
 
 ---
 
