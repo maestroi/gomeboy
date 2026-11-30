@@ -45,3 +45,20 @@ type InputController interface {
 type FrameSizer interface {
 	FrameSize() (width, height int)
 }
+
+// RewindController is an optional Controller capability for frontends that
+// offer hold-to-rewind. Implementations should keep rewind opt-in until
+// EnsureRewind is called.
+type RewindController interface {
+	RewindEnabled() bool
+	EnsureRewind() error
+	RewindFrames(n int) error
+	RewindDepth() int
+}
+
+// FrameRGBProvider is an optional Controller capability for frontends that
+// need the latest RGB framebuffer outside the audio-driven frame channel
+// (for example while paused during rewind).
+type FrameRGBProvider interface {
+	FrameRGB() []byte
+}

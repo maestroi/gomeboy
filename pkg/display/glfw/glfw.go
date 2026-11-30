@@ -208,6 +208,11 @@ type glfwDriver struct {
 		xPos, yPos int
 	}
 
+	// Hold-to-rewind (R). Rewind history stays disabled until the key is used.
+	rewinding        bool
+	rewindOwnedPause bool
+	rewindFrameBuf   []byte
+
 	// lifecycle state, guarded by mu
 	mu         sync.Mutex
 	started    bool
@@ -419,6 +424,14 @@ func (g *glfwDriver) renderLoop(w window, c emulator.Controller, frames <-chan [
 			if w.shouldClose() {
 				return nil
 			}
+			if g.rewinding {
+				if frame := tickRewind(g, c, hud); frame != nil {
+					draw(frame)
+				} else if c != nil && c.Paused() {
+					draw(nil)
+				}
+				continue
+			}
 			if c != nil && c.Paused() {
 				draw(nil)
 			}
@@ -438,6 +451,9 @@ func keyCallback(g *glfwDriver, w window, c emulator.Controller, pressed, releas
 
 	return func(_ *glfw.Window, key glfw.Key, scancode int, action glfw.Action, mods glfw.ModifierKey) {
 		if action == glfw.Press && key == glfw.KeyEscape {
+			if g.rewinding {
+				endRewind(g, c)
+			}
 			if menuState.open {
 				menuState.Close()
 				if c != nil {
@@ -466,6 +482,20 @@ func keyCallback(g *glfwDriver, w window, c emulator.Controller, pressed, releas
 					executeMenuAction(g, w, c, hud, menuState)
 				}
 			}
+			return
+		}
+
+		// Hold R to rewind: pause audio-driven stepping and scrub history.
+		if key == glfw.KeyR {
+			switch action {
+			case glfw.Press, glfw.Repeat:
+				beginRewind(g, c, hud)
+			case glfw.Release:
+				endRewind(g, c)
+			}
+			return
+		}
+		if g.rewinding {
 			return
 		}
 
@@ -518,6 +548,94 @@ func keyCallback(g *glfwDriver, w window, c emulator.Controller, pressed, releas
 			}
 		}
 	}
+}
+
+const rewindFramesPerTick = 2
+
+func beginRewind(g *glfwDriver, c emulator.Controller, hud *osd) {
+	if g == nil || c == nil || g.rewinding {
+		return
+	}
+	rw, ok := c.(emulator.RewindController)
+	if !ok {
+		if hud != nil {
+			hud.Show("Rewind unavailable", 2*time.Second)
+		}
+		return
+	}
+	if err := rw.EnsureRewind(); err != nil {
+		if hud != nil {
+			hud.Show("Rewind unavailable", 2*time.Second)
+		}
+		return
+	}
+	if !c.Paused() {
+		c.Pause()
+		g.rewindOwnedPause = true
+	}
+	g.rewinding = true
+	if hud != nil {
+		if rw.RewindDepth() <= 1 {
+			hud.Show("Rewind ready — release R and play", 2*time.Second)
+		} else {
+			hud.Show("Rewinding", 1500*time.Millisecond)
+		}
+	}
+}
+
+func endRewind(g *glfwDriver, c emulator.Controller) {
+	if g == nil || !g.rewinding {
+		return
+	}
+	g.rewinding = false
+	if g.rewindOwnedPause && c != nil {
+		c.Resume()
+		g.rewindOwnedPause = false
+	}
+}
+
+// tickRewind advances history backward while R is held. It returns a copied
+// RGB frame for display, or nil when no new frame should be drawn.
+func tickRewind(g *glfwDriver, c emulator.Controller, hud *osd) []byte {
+	if g == nil || c == nil || !g.rewinding {
+		return nil
+	}
+	rw, ok := c.(emulator.RewindController)
+	if !ok {
+		endRewind(g, c)
+		return nil
+	}
+	if rw.RewindDepth() <= 1 {
+		if hud != nil {
+			hud.Show("Rewind limit", 1500*time.Millisecond)
+		}
+		return copyControllerFrame(g, c)
+	}
+	if err := rw.RewindFrames(rewindFramesPerTick); err != nil {
+		if hud != nil {
+			hud.Show("Rewind limit", 1500*time.Millisecond)
+		}
+		return copyControllerFrame(g, c)
+	}
+	return copyControllerFrame(g, c)
+}
+
+func copyControllerFrame(g *glfwDriver, c emulator.Controller) []byte {
+	fp, ok := c.(emulator.FrameRGBProvider)
+	if !ok {
+		return nil
+	}
+	src := fp.FrameRGB()
+	if len(src) == 0 {
+		return nil
+	}
+	if cap(g.rewindFrameBuf) < len(src) {
+		g.rewindFrameBuf = make([]byte, len(src))
+	} else {
+		g.rewindFrameBuf = g.rewindFrameBuf[:len(src)]
+	}
+	copy(g.rewindFrameBuf, src)
+	return g.rewindFrameBuf
 }
 
 type resetter interface {

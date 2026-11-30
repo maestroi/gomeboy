@@ -141,6 +141,7 @@ func startupHelpText() string {
 		"A / B        Game Boy A / B\n" +
 		"Enter        Start\n" +
 		"Backspace    Select\n" +
+		"Hold R       Rewind\n" +
 		"Esc          Menu\n" +
 		"F5 / F6      Quick Save / Load\n" +
 		"F11          Fullscreen\n\n" +

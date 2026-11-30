@@ -174,6 +174,7 @@ go run . -rom game.gb
 | Quick save | F5 |
 | Quick load | F6 |
 | Speed | `+` / `-` |
+| Hold rewind | `R` (GB/GBC; enables ~5s history on first use) |
 | Fullscreen | F11 |
 
 Turbo speed mutes audio instead of pitching it up.
@@ -421,7 +422,7 @@ GomeBoy now has three state mechanisms for different jobs:
 | `SaveState` / `LoadState` | Raw serialized state | Full emulator state, same-ROM responsibility is on caller |
 | `SaveStateChecked` / `LoadStateChecked` | Durable checkpoints / bug reports | Adds format version, ROM SHA-256, model, frame/cycle, build metadata, and payload checksum |
 
-`EnableRewind(RewindConfig{MaxFrames: 60})` keeps a process-local history while stepping. `RewindFrames` / `RewindToFrame` restore within that window and discard newer history; Reset/ROM load/external restores clear it. Printer output, live link peers, and host-persisted saves are not reversed. GBA rewind is not enabled yet.
+`EnableRewind(RewindConfig{MaxFrames: 60})` keeps a process-local history while stepping. `RewindFrames` / `RewindToFrame` restore within that window and discard newer history; Reset/ROM load/external restores clear it. Printer output, live link peers, and host-persisted saves are not reversed. GBA rewind is not enabled yet. On desktop, hold `R` to rewind (history arms on first use with a ~5s budget).
 
 Checked states can be inspected without restoring:
 
