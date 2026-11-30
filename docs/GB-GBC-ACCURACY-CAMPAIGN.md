@@ -123,3 +123,4 @@ Corpus **326/326** (100% of fixed gate).
 
 1. Hold the gate green; optional research if new OAM LCD-off-history notes appear
 2. DMGC first-frame window + diagnostic (450/480) remain in-tree, outside the gate
+3. Trackers closed: #172 (OAM/VRAM), #173 (STAT/LY), #79 (GB/GBC baseline). Next accuracy focus: GBA (#22 / #166+)
