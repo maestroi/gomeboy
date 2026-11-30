@@ -142,6 +142,9 @@ type Emulator struct {
 	inputLog       []InputEvent
 	linkRecording  bool
 	linkLog        []LinkEvent
+
+	// Optional bounded gameplay rewind history (GB/GBC). Nil when disabled.
+	rewind *rewindHistory
 }
 
 type config struct {
@@ -426,11 +429,12 @@ func (e *Emulator) Release(b Button) {
 func (e *Emulator) StepFrame() {
 	e.core.StepFrame()
 	e.recordFlightFrame()
+	e.captureRewindFrame()
 }
 
 // StepFrames advances the emulator by n frames.
 func (e *Emulator) StepFrames(n int) {
-	if e.flight != nil && e.flight.needsFrameSampling() {
+	if (e.flight != nil && e.flight.needsFrameSampling()) || e.rewindNeedsPerFrameSteps() {
 		for i := 0; i < n; i++ {
 			e.StepFrame()
 		}
@@ -467,6 +471,12 @@ func (e *Emulator) ExecutionEpoch() uint64 {
 
 func (e *Emulator) markExecutionDiscontinuity() {
 	e.executionEpoch++
+	// Rewind restores intentionally bump the epoch; keep history and truncate
+	// at the restore point instead of clearing. All other discontinuities
+	// (ROM load, Reset, QuickLoad, external RestoreCheckpoint) drop history.
+	if e.rewind != nil && !e.rewind.restoring {
+		e.rewind.clear()
+	}
 }
 
 // Read8 performs a CPU-accurate read of a single byte from the emulator's
