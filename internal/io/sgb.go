@@ -4,6 +4,19 @@ import "github.com/maestroi/gomeboy/internal/types"
 
 const sgbCommandBytes = 16 * 7
 
+// SGB border data sizes. The SGB copies these out of VRAM at the moment of the
+// CHR_TRN/PCT_TRN commands into its own SNES memory, so the emulator must
+// capture them to preserve the border across save states and later VRAM writes.
+const (
+	// sgbBorderTileBytes is 256 tiles of 32 bytes each (16 colors per tile).
+	sgbBorderTileBytes = 256 * 32
+	// sgbBorderMapBytes is the 32x28 tilemap (16-bit entries) plus the extra
+	// 32-entry row.
+	sgbBorderMapBytes = (32*28 + 32) * 2
+	// sgbBorderPaletteBytes is three 16-color palettes of RGB555 (3 bytes each).
+	sgbBorderPaletteBytes = 3 * 16 * 3
+)
+
 // SGBState is the mutable Super Game Boy command/input state that must survive
 // save states and checkpoints. SGB commands are clocked through P1 one bit at
 // a time, so preserving partially received packets matters just as much as the
@@ -21,6 +34,12 @@ type SGBState struct {
 	ControllerMask    uint8
 	CurrentPlayer     uint8
 	IncrementPending  bool
+
+	// Border holds the border tile data, tilemap and palette copied from VRAM
+	// when CHR_TRN/PCT_TRN were received.
+	BorderTiles   [sgbBorderTileBytes]byte
+	BorderMap     [sgbBorderMapBytes]byte
+	BorderPalette [sgbBorderPaletteBytes]byte
 }
 
 func (b *Bus) isSGB() bool {
@@ -181,5 +200,16 @@ func (b *Bus) runSGBCommand() {
 		}
 		s.ControllerMask = mask
 		s.CurrentPlayer &= s.ControllerMask
+	case 0x13: // CHR_TRN
+		// Bit 0 of byte 1 selects which half of the 256-tile border this 4KiB
+		// of VRAM represents: 0 = tiles $00-$7F, 1 = tiles $80-$FF.
+		half := uint16(s.Command[1] & 1) * sgbBorderTileBytes / 2
+		copy(s.BorderTiles[half:], b.VRAM[b.data[types.VBK]&b.vRAMBankMask][:sgbBorderTileBytes/2])
+	case 0x14: // PCT_TRN
+		// The tilemap (32x28 entries plus the extra row) and the three border
+		// palettes are read from VRAM at fixed offsets.
+		vram := b.VRAM[b.data[types.VBK]&b.vRAMBankMask]
+		copy(s.BorderMap[:], vram[:sgbBorderMapBytes])
+		copy(s.BorderPalette[:], vram[0x800:0x800+sgbBorderPaletteBytes])
 	}
 }
