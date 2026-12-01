@@ -1,6 +1,7 @@
 package io
 
 import (
+	"bytes"
 	"testing"
 
 	"github.com/maestroi/gomeboy/internal/scheduler"
@@ -245,5 +246,95 @@ func TestNonSGBJoypadWriteUnchanged(t *testing.T) {
 	b.Write(types.P1, 0x20)
 	if got := b.Read(types.P1); got != 0xDF {
 		t.Fatalf("DMG P1 direction-selection value = %#02x, want legacy 0xdf", got)
+	}
+}
+
+// fillSGBVRAM writes a byte pattern into VRAM 0x8000-0x8000+n so the border
+// transfer commands have deterministic data to copy.
+func fillSGBVRAM(b *Bus, n int) {
+	for i := 0; i < n; i++ {
+		b.Write(0x8000+uint16(i), byte(i))
+	}
+}
+
+func TestSGBCHRTRNTransfersTiles(t *testing.T) {
+	for _, model := range []types.Model{types.SGB, types.SGB2} {
+		t.Run(model.String(), func(t *testing.T) {
+			b := newSGBTestBus(t, model)
+			fillSGBVRAM(b, 0x1000)
+
+			// First half: tiles $00-$7F.
+			sendSGBPacket(b, [16]byte{0x99, 0x00})
+			if !bytes.Equal(b.sgb.BorderTiles[:sgbBorderTileBytes/2], b.VRAM[0][:sgbBorderTileBytes/2]) {
+				t.Fatalf("CHR_TRN half 0 did not copy VRAM tiles")
+			}
+			if bytes.Equal(b.sgb.BorderTiles[sgbBorderTileBytes/2:], b.VRAM[0][:sgbBorderTileBytes/2]) {
+				t.Fatalf("CHR_TRN half 0 leaked into the second half")
+			}
+
+			// Second half: tiles $80-$FF.
+			sendSGBPacket(b, [16]byte{0x99, 0x01})
+			if !bytes.Equal(b.sgb.BorderTiles[sgbBorderTileBytes/2:], b.VRAM[0][:sgbBorderTileBytes/2]) {
+				t.Fatalf("CHR_TRN half 1 did not copy VRAM tiles")
+			}
+		})
+	}
+}
+
+func TestSGBPCTTRNTransfersMapAndPalette(t *testing.T) {
+	for _, model := range []types.Model{types.SGB, types.SGB2} {
+		t.Run(model.String(), func(t *testing.T) {
+			b := newSGBTestBus(t, model)
+			fillSGBVRAM(b, 0x860)
+
+			sendSGBPacket(b, [16]byte{0xA1, 0x00})
+
+			if !bytes.Equal(b.sgb.BorderMap[:], b.VRAM[0][:sgbBorderMapBytes]) {
+				t.Fatalf("PCT_TRN did not copy VRAM tilemap")
+			}
+			if !bytes.Equal(b.sgb.BorderPalette[:], b.VRAM[0][0x800:0x800+sgbBorderPaletteBytes]) {
+				t.Fatalf("PCT_TRN did not copy VRAM palette")
+			}
+		})
+	}
+}
+
+func TestSGBBorderSurvivesSnapshot(t *testing.T) {
+	b := newSGBTestBus(t, types.SGB)
+	fillSGBVRAM(b, 0x1000)
+	sendSGBPacket(b, [16]byte{0x99, 0x00})
+	sendSGBPacket(b, [16]byte{0xA1, 0x00})
+
+	state := b.Snapshot()
+	b.sgb = SGBState{}
+	b.Restore(state)
+
+	if !bytes.Equal(b.sgb.BorderTiles[:sgbBorderTileBytes/2], state.SGB.BorderTiles[:sgbBorderTileBytes/2]) {
+		t.Fatalf("restored border tiles differ from snapshot")
+	}
+	if !bytes.Equal(b.sgb.BorderMap[:], state.SGB.BorderMap[:]) {
+		t.Fatalf("restored border map differs from snapshot")
+	}
+	if !bytes.Equal(b.sgb.BorderPalette[:], state.SGB.BorderPalette[:]) {
+		t.Fatalf("restored border palette differs from snapshot")
+	}
+}
+
+func TestSGBBorderResetOnMap(t *testing.T) {
+	b := newSGBTestBus(t, types.SGB)
+	fillSGBVRAM(b, 0x1000)
+	sendSGBPacket(b, [16]byte{0x99, 0x00})
+	sendSGBPacket(b, [16]byte{0xA1, 0x00})
+
+	// Re-mapping the model resets the SGB state, clearing the border.
+	b.Map(types.SGB)
+	if !bytes.Equal(b.sgb.BorderTiles[:], make([]byte, sgbBorderTileBytes)) {
+		t.Fatalf("border tiles not cleared on reset")
+	}
+	if !bytes.Equal(b.sgb.BorderMap[:], make([]byte, sgbBorderMapBytes)) {
+		t.Fatalf("border map not cleared on reset")
+	}
+	if !bytes.Equal(b.sgb.BorderPalette[:], make([]byte, sgbBorderPaletteBytes)) {
+		t.Fatalf("border palette not cleared on reset")
 	}
 }
